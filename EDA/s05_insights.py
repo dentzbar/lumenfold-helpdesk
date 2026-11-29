@@ -223,6 +223,28 @@ def _time_cell(f: pd.DataFrame, weeks: pd.PeriodIndex, rgb: str) -> tuple:
     return html, peak
 
 
+TURN_MIN, TURN_MAX = 2, 9
+
+
+def _turns_cell(t: pd.Series, overall: float, w: int = 104, h: int = 26) -> str:
+    """Mini histogram of turn_count on a shared 2–9 scale; solid line = row mean, dashed = overall mean."""
+    vals = np.arange(TURN_MIN, TURN_MAX + 1)
+    c = t.value_counts().reindex(vals, fill_value=0).to_numpy()
+    share = c / max(c.sum(), 1)
+    mx = max(share.max(), 1e-9)
+    bw = w / len(vals)
+    xpos = lambda v: (v - TURN_MIN + 0.5) * bw
+    bars = "".join(f"<rect x='{i * bw + 0.5:.1f}' y='{h - max(1, s / mx * h):.1f}' width='{bw - 1.5:.1f}' "
+                   f"height='{max(1, s / mx * h):.1f}' rx='1' fill='#c7c5ff'/>" for i, s in enumerate(share))
+    m = t.mean()
+    lines = (f"<line x1='{xpos(overall):.1f}' x2='{xpos(overall):.1f}' y1='0' y2='{h}' stroke='#66688f' "
+             f"stroke-width='1' stroke-dasharray='2,2'/>"
+             f"<line x1='{xpos(m):.1f}' x2='{xpos(m):.1f}' y1='0' y2='{h}' stroke='#191c28' stroke-width='2'/>")
+    svg = f"<svg width='{w}' height='{h}' style='vertical-align:middle'>{bars}{lines}</svg>"
+    return (f"<td data-v='{m:.3f}' style='white-space:nowrap'>{svg}"
+            f"<span style='font-size:12px;margin-left:8px'>avg <b>{m:.1f}</b> turns</span></td>")
+
+
 def focus_table(x: pd.DataFrame) -> tuple:
     """Per sub-category: takeover, reopen, both, any (OR). Heat by count; default sort = any count."""
     x = x[x.sub_category_norm.ne("complaint")].copy()
@@ -235,6 +257,7 @@ def focus_table(x: pd.DataFrame) -> tuple:
     cols = [("tk", "takeover", TK_RGB, "user-check"), ("ro", "reopened 7d", RO_RGB, "rotate-ccw"),
             ("any", "any (OR)", ANY_RGB, "triangle-alert")]
     weeks = pd.period_range(x.created_at.min(), x.created_at.max(), freq="W")
+    overall_turns = x.turn_count.mean()
     rows = ""
     for i, (sub, r) in enumerate(g.iterrows(), 1):
         tcell, g.loc[sub, "peak_week"] = _time_cell(x[(x.sub_category_norm == sub) & x["any"]], weeks, ANY_RGB)
@@ -243,14 +266,18 @@ def focus_table(x: pd.DataFrame) -> tuple:
             for c, _, rgb, _ic in cols)
         rows += (f"<tr><td data-v='{i}'>{i}</td><td data-v='{sub}'><b>{sub}</b><br>"
                  f"<span style='font-size:11px;color:#66688f'>{r.category}</span></td>"
-                 f"<td data-v='{r.n}'>{int(r.n)}</td>{cells}{tcell}</tr>")
+                 f"<td data-v='{r.n}'>{int(r.n)}</td>{cells}{tcell}"
+                 f"{_turns_cell(x.loc[x.sub_category_norm == sub, 'turn_count'], overall_turns)}</tr>")
     head = "".join(f"<th class='sort'><span style='display:inline-flex;align-items:center;gap:6px;color:rgb({rgb})'>"
                    f"{icon(ic)}{lab}</span><br><span style='font-weight:400'>count · rate</span></th>"
                    for _, lab, rgb, ic in cols)
     html = ('<table class="t heat sortable"><thead><tr><th class="sort">#</th><th class="sort">sub-category</th>'
             f'<th class="sort">n</th>{head}<th class="sort"><span style="display:inline-flex;align-items:center;gap:6px">'
             f'{icon("calendar")}failures over time</span><br><span style="font-weight:400">weekly · peak-week share</span>'
-            f'</th></tr></thead><tbody>{rows}</tbody></table>')
+            f'</th><th class="sort"><span style="display:inline-flex;align-items:center;gap:6px">'
+            f'{icon("repeat")}turns per conversation</span><br><span style="font-weight:400">'
+            f'{TURN_MIN}–{TURN_MAX} · line = avg · dashed = overall {overall_turns:.1f}</span></th>'
+            f'</tr></thead><tbody>{rows}</tbody></table>')
     return html, g, x
 
 
@@ -319,7 +346,8 @@ def anatomy_section(d) -> list:
                     f"Top 5: <b>{', '.join(g.index[:5])}</b>. Complaints and the Slack incident are excluded. "
                     "<b>Failures over time</b>: weekly failures across the 13 weeks (darkest bar = peak week) and the "
                     f"peak week's share of all failures; over {CONC:.0%} gets a <b>concentrated</b> badge (a one-off "
-                    "event, not a recurring issue). "
+                    "event, not a recurring issue). <b>Turns per conversation</b>: distribution of message count "
+                    "(all conversations of the sub-category, shared 2–9 scale); solid line = its average, dashed = overall. "
                     + (f"Concentrated: <b>{', '.join(g.index[g.peak_week > CONC])}</b>."
                        if (g.peak_week > CONC).any() else
                        "No sub-category is concentrated: every one recurs across the timeline."),
