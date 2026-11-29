@@ -74,6 +74,9 @@ section > .lede {{ color:var(--slate); margin:0 0 18px; max-width:820px; }}
 .kpis {{ margin-bottom:16px; }}
 .grid + .grid {{ margin-top:16px; }}
 .grid {{ display:grid; gap:16px; grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr)); }}
+.grid.compact {{ grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr)); gap:12px; }}
+.grid.compact .card {{ padding:14px 16px; }}
+.grid.compact .card h3 {{ font-size:14px; }}
 .grid > .card:only-child {{ grid-column:1 / -1; }}
 .card {{ background:var(--card); border-radius:16px; padding:20px; box-shadow:0 1px 2px rgba(25,28,40,.06),0 8px 24px rgba(101,96,253,.06); overflow-x:auto; }}
 .card h3 {{ margin:0 0 6px; font-size:16px; font-weight:600; }}

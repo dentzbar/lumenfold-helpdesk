@@ -127,7 +127,7 @@ def _bars(counts: pd.DataFrame, horizontal: bool, order=None) -> go.Figure:
     elif horizontal:
         counts = counts.loc[counts.sum(axis=1).sort_values().index]
     share = counts / counts.sum()
-    labels = [_short(str(i)) for i in counts.index]
+    labels = [_short(str(i), 34 if _COMPACT else 55) for i in counts.index]
     fig = go.Figure()
     for v in counts.columns:
         common = dict(name=_vname(v), marker_color=_vcol(v), customdata=list(zip(share[v], counts.index)),
@@ -138,11 +138,22 @@ def _bars(counts: pd.DataFrame, horizontal: bool, order=None) -> go.Figure:
         else:
             fig.add_bar(x=labels, y=counts[v], **common)
     fig.update_layout(barmode="stack", legend_title_text="", showlegend=len(counts.columns) > 1)
+    if _COMPACT:
+        fig.update_layout(font_size=11, margin=dict(t=10, b=24))
+        fig.update_yaxes(tickfont_size=10, dtick=1 if horizontal else None)
     return fig
 
 
+_COMPACT = False  # set by render_groups(compact=True): smaller plots, denser grid
+
+
 def _height(n_bars: int) -> int:
-    return max(300, 90 + 24 * n_bars)
+    return max(170, 50 + 19 * n_bars) if _COMPACT else max(300, 90 + 24 * n_bars)
+
+
+def _fh(h: int) -> int:
+    """Fixed plot height, shrunk in compact mode."""
+    return int(h * 0.55) if _COMPACT else h
 
 
 def _crosstab(values: pd.Series, d: pd.DataFrame) -> pd.DataFrame:
@@ -157,13 +168,15 @@ def r_cat(d, c):
                  ("top", f"{escape(_short(vc.index[0], 40))} ({_pct(vc.iloc[0] / len(s))})")])
     xt = _crosstab(s, d)
     horiz = len(xt) > 6 or xt.index.str.len().max() > 14
-    return st, fig_html(_bars(xt, horiz, ORDER.get(c)), _height(len(xt)) if horiz else 320)
+    return st, fig_html(_bars(xt, horiz, ORDER.get(c)), _height(len(xt)) if horiz else _fh(320))
 
 
 def r_bool(d, c):
     s = d[c].map({True: "true", False: "false"})
     by = d.groupby(SPLIT)[c].mean()
     st = _stats([("true", _pct(d[c].mean()))] + ([(f"true in v{v}", _pct(by[v])) for v in by.index] if len(by) > 1 else []))
+    if _COMPACT:
+        return st, fig_html(_bars(_crosstab(s, d), True, ["false", "true"]), 130)
     return st, fig_html(_bars(_crosstab(s, d), False, ["true", "false"]), 300)
 
 
@@ -181,7 +194,7 @@ def r_num(d, c):
         else:
             fig.add_histogram(x=g[c], name=_vname(v), marker_color=_vcol(v), opacity=0.75, nbinsx=40)
     fig.update_layout(barmode="stack" if discrete else "overlay", bargap=0.08, showlegend=d[SPLIT].nunique() > 1)
-    return st, fig_html(fig, 320)
+    return st, fig_html(fig, _fh(320))
 
 
 def r_time(d, c):
@@ -192,7 +205,7 @@ def r_time(d, c):
     xt = pd.crosstab(wk, d[SPLIT]).reindex(columns=_vers(d), fill_value=0)
     fig = go.Figure([go.Bar(x=xt.index, y=xt[v], name=_vname(v), marker_color=_vcol(v)) for v in xt.columns])
     fig.update_layout(barmode="stack", showlegend=len(xt.columns) > 1)
-    return st, fig_html(fig, 320)
+    return st, fig_html(fig, _fh(320))
 
 
 def r_text(d, c):
@@ -224,7 +237,7 @@ def r_email(d, c):
     per = d.groupby(c).size()
     st = _stats([("employees", per.size), ("with >1 conversation", int((per > 1).sum())), ("max per person", per.max())])
     cnt = d[c].map(per).astype(str).rename("conversations per employee")
-    return st, fig_html(_bars(_crosstab(cnt, d), False), 300)
+    return st, fig_html(_bars(_crosstab(cnt, d), False), _fh(300))
 
 
 def r_ticket(d, c):
@@ -233,7 +246,7 @@ def r_ticket(d, c):
     pre = d[c].where(~blank, EMPTY).astype(str).str.split("-").str[0]
     st = _stats([("filled", _pct(1 - blank.mean())), ("unique IDs", ids.nunique()),
                  ("IDs on >1 conversation", int((ids.value_counts() > 1).sum()))])
-    return st, fig_html(_bars(_crosstab(pre.rename("prefix"), d), False), 300)
+    return st, fig_html(_bars(_crosstab(pre.rename("prefix"), d), False), _fh(300))
 
 
 def r_transcript(d, c):
@@ -243,7 +256,7 @@ def r_transcript(d, c):
     st = _stats([("messages", f"{len(rows):,}"), ("per conversation (median)", int(d[c].str.len().median())),
                  ("with IT operator", _pct(has_op.mean()))])
     xt = pd.crosstab(rows["actor_role"], rows[SPLIT]).reindex(columns=_vers(d), fill_value=0)
-    return st, fig_html(_bars(xt, False, ["employee", "agent", "it_operator"]), 300)
+    return st, fig_html(_bars(xt, False, ["employee", "agent", "it_operator"]), _fh(300))
 
 
 def r_id(d, c):
@@ -258,9 +271,12 @@ R = {"cat": r_cat, "bool": r_bool, "num": r_num, "time": r_time, "text": r_text,
      "email": r_email, "ticket": r_ticket, "transcript": r_transcript, "id": r_id, "const": r_const}
 
 
-def render_groups(d, cols: dict, prefix: str, lede: str, group_icon: dict, split: bool = True) -> list:
+def render_groups(d, cols: dict, prefix: str, lede: str, group_icon: dict, split: bool = True,
+                  compact: bool = False) -> list:
     """One Section per group; one card per column. cols = {group: {column: (title, kind)}}.
     split=False draws every conversation as one series (no v1/v2 colouring)."""
+    global _COMPACT
+    _COMPACT = compact
     d = d.assign(**{SPLIT: d[V] if split else ALL})
     n = d[SPLIT].value_counts().sort_index()
     legend = " · ".join(f'<span style="color:{_vcol(v)}">■</span> {_vname(v)} ({n[v]} conv)' for v in n.index)
@@ -272,8 +288,10 @@ def render_groups(d, cols: dict, prefix: str, lede: str, group_icon: dict, split
         for c, (title, kind) in gcols.items():
             st, plot = R[kind](d, c)
             cards.append(card(f'{title} <code class="col">{c}</code>', st + plot, ic=COLUMN.get(c, "sparkles")))
-        s.add(grid(*cards))
+        g = grid(*cards)
+        s.add(g.replace('class="grid"', 'class="grid compact"', 1) if compact else g)
         out.append(s)
+    _COMPACT = False
     return out
 
 
