@@ -16,16 +16,17 @@ import s00_data_integrity  # noqa: E402
 import s01_distributions  # noqa: E402
 import s02_version_bias  # noqa: E402
 import s03_normalization  # noqa: E402
+import s04_silver  # noqa: E402
+from common import write_normalized  # noqa: E402
 
 # (tab id, label, Lucide icon, sub-tabs). Each sub-tab = (sub id, label, icon, section modules).
 # Each module's build() returns a Section or a list of Sections.
 TABS = [
     ("processing", "Data Processing", "shield-check", [
+        ("bronze", "Bronze (raw data)", "table", [s01_distributions]),
         ("bias", "Integrity & bias", "scale", [s00_data_integrity, s02_version_bias]),
         ("norm", "Normalization", "wand-sparkles", [s03_normalization]),
-    ]),
-    ("eda", "EDA", "chart-column", [
-        ("raw", "Raw data", "table", [s01_distributions]),
+        ("silver", "Silver", "layers", [s04_silver]),
     ]),
 ]
 
@@ -103,6 +104,7 @@ def render(tabs) -> str:
 
 
 def main():
+    print(f"wrote {write_normalized()}")
     tabs = [(tid, label, ic, [(sid, sl, si, _sections(m)) for sid, sl, si, m in subs])
             for tid, label, ic, subs in TABS]
     OUT.parent.mkdir(exist_ok=True)

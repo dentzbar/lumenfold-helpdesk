@@ -61,3 +61,19 @@ def flag(html: str) -> str:
 
 def table(df: pd.DataFrame) -> str:
     return df.to_html(index=False, classes="t", border=0, escape=True)
+
+
+NORM = ROOT / "data" / "conversations_normalized.jsonl"
+
+
+def write_normalized() -> Path:
+    """Dedupe + normalise (normalize.apply) and write data/conversations_normalized.jsonl. Source of truth from now on."""
+    import normalize
+    d = normalize.apply(load())
+    d.to_json(NORM, orient="records", lines=True, date_format="iso", force_ascii=False)
+    return NORM
+
+
+def load_norm() -> pd.DataFrame:
+    """Deduplicated, normalised conversations (all original columns + *_norm + derived fields)."""
+    return pd.read_json(NORM, lines=True, convert_dates=["created_at", "evaluated_at"])

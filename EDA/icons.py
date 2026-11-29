@@ -23,6 +23,8 @@ COLUMN = {
     "reopened_within_7d": "rotate-ccw", "feedback_rating": "thumbs-up", "feedback_text": "message-square-text",
     "employee_email": "mail", "employee_site": "map-pin", "employee_department": "briefcase",
     "employee_tenure_months": "hourglass", "conversation_content": "messages-square",
+    "category_norm": "folder", "sub_category_norm": "folder-tree", "resolver": "user-check",
+    "action_primary": "list-ordered", "is_incident": "flame", "has_it_operator": "headset",
 }
 
 

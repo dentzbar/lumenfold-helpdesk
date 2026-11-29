@@ -241,19 +241,25 @@ R = {"cat": r_cat, "bool": r_bool, "num": r_num, "time": r_time, "text": r_text,
      "email": r_email, "ticket": r_ticket, "transcript": r_transcript, "id": r_id, "const": r_const}
 
 
-def build():
-    d = load()
+def render_groups(d, cols: dict, prefix: str, lede: str, group_icon: dict) -> list:
+    """One Section per group; one card per column. cols = {group: {column: (title, kind)}}."""
     n = d[V].value_counts().sort_index()
     legend = " · ".join(f'<span style="color:{VERSION[v]}">■</span> v{v} ({n[v]} conv)' for v in n.index)
     out = []
-    for i, (group, cols) in enumerate(COLS.items()):
-        lede = (f"Raw distribution of every column, {len(d):,} deduplicated conversations. "
-                f"Colour = enrichment version: {legend}. Hover a bar for the share within its version.") if i == 0 else ""
-        s = Section(f"dist-{i}", group, lede, icon=GROUP_ICON[group])
+    for i, (group, gcols) in enumerate(cols.items()):
+        s = Section(f"{prefix}-{i}", group, (lede.format(n=len(d), legend=legend) if i == 0 else ""),
+                    icon=group_icon.get(group, "sparkles"))
         cards = []
-        for c, (title, kind) in cols.items():
+        for c, (title, kind) in gcols.items():
             st, plot = R[kind](d, c)
             cards.append(card(f'{title} <code class="col">{c}</code>', st + plot, ic=COLUMN.get(c, "sparkles")))
         s.add(grid(*cards))
         out.append(s)
     return out
+
+
+def build():
+    return render_groups(load(), COLS, "dist",
+                         "Raw distribution of every column, {n:,} deduplicated conversations. "
+                         "Colour = enrichment version: {legend}. Hover a bar for the share within its version.",
+                         GROUP_ICON)
