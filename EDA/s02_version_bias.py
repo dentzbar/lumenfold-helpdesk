@@ -197,7 +197,8 @@ def build():
     s1.add(kpis([("expected v1 share", f"{p0:.1%}"), ("columns tested", len(res)),
                  ("ok", cnt.get("ok", 0)), ("shift", cnt.get("shift", 0)), ("label change", cnt.get("label change", 0)),
                  ("rephrased", cnt.get("rephrased", 0))]))
-    tbl = res.sort_values(["source", "effect"], ascending=[True, False]).assign(
+    vorder = {"label change": 0, "rephrased": 1, "shift": 2, "ok": 3}
+    tbl = res.assign(_v=res.verdict.map(vorder)).sort_values(["_v", "overlap"]).assign(
         p=lambda x: x.p.map(lambda v: "–" if np.isnan(v) else f"{v:.1e}" if v < 0.001 else f"{v:.3f}"),
         effect=lambda x: x.effect.map("{:.2f}".format), overlap=lambda x: x.overlap.map("{:.0%}".format))
     tbl_html = tbl[["column", "source", "test", "p", "effect", "overlap", "detail", "verdict"]].to_html(
