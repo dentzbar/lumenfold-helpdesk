@@ -25,6 +25,11 @@ Add a step: create `sNN_<name>.py` with `build() -> Section | list[Section]`, th
 - [ ] **s08 Root cause:** read transcripts of the top candidates; classify the cause (missing or wrong knowledge, decision logic, integration, one-off incident).
 - [ ] **s09 Don't act:** two patterns that look important but aren't.
 
+## Investigation directions (later)
+
+- [ ] What happened in the week of Jul 20?
+- [ ] What happened in the week of Aug 10?
+
 ## Plot choices in s01 (alternatives to consider)
 
 | column kind | current | alternative |
