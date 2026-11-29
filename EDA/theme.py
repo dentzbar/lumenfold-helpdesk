@@ -138,6 +138,7 @@ section {{ scroll-margin-top:110px; }}
 .badge.keep {{ background:var(--primary); color:#fff; }}
 table.heat td {{ vertical-align:middle; }}
 table.sortable th {{ cursor:pointer; user-select:none; }}
+table.t th .ic {{ color:inherit; width:15px; height:15px; }}
 table.sortable th:hover {{ color:var(--primary); }}
 table.sortable th[data-dir="asc"]::after {{ content:" ▲"; color:var(--primary); }}
 table.sortable th[data-dir="desc"]::after {{ content:" ▼"; color:var(--primary); }}

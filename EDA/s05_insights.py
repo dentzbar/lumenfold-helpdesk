@@ -8,6 +8,7 @@ import pandas as pd
 import plotly.graph_objects as go
 
 from common import Section, card, flag, grid, fig_html, load_norm, table
+from icons import icon
 from s02_version_bias import _wilson
 from theme import AMBER, LAVENDER, NAVY, PRIMARY, RED, SLATE
 
@@ -186,7 +187,10 @@ def _heat(v: float, vmax: float, rgb: str) -> str:
     return f'background:rgba({rgb},{a:.2f});color:{fg}'
 
 
-OUTCOME4 = {"takeover only": "101,96,253", "reopen only": "255,95,87", "both": "25,28,40", "neither": "200,200,215"}
+# One palette for the two lenses, used in the table, the Sankeys and the text:
+# takeover = violet (Harmony primary), reopen = amber, any/both = navy (combined), neither = light grey.
+TK_RGB, RO_RGB, ANY_RGB = "101,96,253", "232,163,23", "25,28,40"
+OUTCOME4 = {"takeover only": TK_RGB, "reopen only": RO_RGB, "both": ANY_RGB, "neither": "205,205,220"}
 
 
 def _outcome4(x: pd.DataFrame) -> pd.Series:
@@ -204,16 +208,19 @@ def focus_table(x: pd.DataFrame) -> tuple:
         category=("category_norm", "first"), n=("any", "size"), tk=("human_takeover", "sum"),
         ro=("reopened_within_7d", "sum"), both=("both", "sum"), any=("any", "sum"))
     g = g.sort_values(["any", "n"], ascending=False)
-    cols = [("tk", "takeover", "101,96,253"), ("ro", "reopened 7d", "255,95,87"), ("any", "any (OR)", "192,53,46")]
+    cols = [("tk", "takeover", TK_RGB, "user-check"), ("ro", "reopened 7d", RO_RGB, "rotate-ccw"),
+            ("any", "any (OR)", ANY_RGB, "triangle-alert")]
     rows = ""
     for i, (sub, r) in enumerate(g.iterrows(), 1):
         cells = "".join(
             f"<td data-v='{r[c]}' style='{_heat(r[c], g[c].max(), rgb)}'><b>{int(r[c])}</b> · {r[c] / r.n:.0%}</td>"
-            for c, _, rgb in cols)
+            for c, _, rgb, _ic in cols)
         rows += (f"<tr><td data-v='{i}'>{i}</td><td data-v='{sub}'><b>{sub}</b><br>"
                  f"<span style='font-size:11px;color:#66688f'>{r.category}</span></td>"
                  f"<td data-v='{r.n}'>{int(r.n)}</td>{cells}</tr>")
-    head = "".join(f"<th class='sort'>{lab}<br><span style='font-weight:400'>count · rate</span></th>" for _, lab, _ in cols)
+    head = "".join(f"<th class='sort'><span style='display:inline-flex;align-items:center;gap:6px;color:rgb({rgb})'>"
+                   f"{icon(ic)}{lab}</span><br><span style='font-weight:400'>count · rate</span></th>"
+                   for _, lab, rgb, ic in cols)
     html = ('<table class="t heat sortable"><thead><tr><th class="sort">#</th><th class="sort">sub-category</th>'
             f'<th class="sort">n</th>{head}</tr></thead><tbody>{rows}</tbody></table>')
     return html, g, x
@@ -255,7 +262,7 @@ def _sankey_sub(x: pd.DataFrame, sub: str) -> go.Figure:
 def sankeys_section(x: pd.DataFrame, g: pd.DataFrame, k: int = 5) -> Section:
     s = Section("ins-sankey", f"Top {k} sub-categories: where the failures come from", icon="git-branch", lede=(
         "For the top sub-categories by <b>any (OR)</b> count: sub-category → ticket type → intent → outcome. "
-        "<b style='color:#6560fd'>takeover only</b> · <b style='color:#ff5f57'>reopen only</b> · "
+        f"<b style='color:rgb({TK_RGB})'>takeover only</b> · <b style='color:rgb({RO_RGB})'>reopen only</b> · "
         "<b>both</b> · <span style='color:#9a9bb5'>neither</span>. Read right to left: which intent feeds the failures."))
     for sub in g.index[:k]:
         r = g.loc[sub]
@@ -280,7 +287,7 @@ def anatomy_section(d) -> list:
     html, g, xx = focus_table(x)
     s.add(grid(card("Sub-categories by takeover and reopen", html,
                     "Ranked by <b>any (OR) count</b>: how many conversations had a takeover, a reopen, or both. That "
-                    "measures how recurring the problem is. Click a column header to re-sort. Heat = count. "
+                    "measures how recurring the problem is. Click a column header to re-sort. Heat = count: violet = takeover, amber = reopen, navy = any. "
                     f"Top 5: <b>{', '.join(g.index[:5])}</b>. Complaints and the Slack incident are excluded.",
                     ic="flame")))
     return [s, sankeys_section(xx, g)]
