@@ -155,38 +155,61 @@ def _robust(m: pd.DataFrame) -> str:
     return table(t)
 
 
-# ------------------------------------------------------------------ intervention story
-def _flow(kind: str, label: str, steps) -> str:
-    chips = "<span class='arr'>→</span>".join(
-        f"<span class='step{' ' + c if c else ''}'><span class='em'>{e}</span>{t}</span>" for e, t, c in steps)
-    return f"<div class='flow {kind}'><span class='lbl'>{label}</span>{chips}</div>"
+# ------------------------------------------------------------------ intervention: fix → evaluate → expect
+TARGET_RECALL = 0.90
 
 
-def _story(mtk, mn, tk, confirmed, n_steps, redundant, wait) -> str:
-    today = _flow("today", "Today", [
-        ("💻", "macOS update", ""), ("🔌", "VPN down", ""), ("🤖", "“ticket opened”", ""),
-        ("⏳", f"~{wait:.0f} min", ""), ("🧑‍🔧", "IT: same fix", ""), ("📉", f"{mtk / mn:.0%} takeover", "bad")])
-    tomorrow = _flow("tomorrow", "Tomorrow", [
-        ("💻", "macOS update", ""), ("🔌", "VPN down", ""), ("🤖", "“Allow Palo Alto + reinstall”", ""),
-        ("✅", "fixed in minutes", "good"), ("🧑‍🔧", "IT only if it fails", "")])
-    tiles = "".join(
-        f"<div class='tile'><div class='num'>{i}</div><div class='big'>{e}</div><b>{h}</b><p>{t}</p>"
-        f"{f'<span class=tag>{tag}</span>' if tag else ''}</div>"
-        for i, e, h, t, tag in [
-            (1, "🗣️", "Self-fix first", "Lead with the 4 steps. Escalate only on “still broken”.", "agent behaviour"),
-            (2, "🎫", "Ticket only on failure", f"No IT handoff until the fix fails. Ends redundant IT posts ({redundant}).",
-             "agent flow"),
-            (3, "🛡️", "Prevent it", "IT pre-approves the extension via Kandji MDM. The bug never starts.",
-             "IT-owned · optional"),
-        ])
-    prize = (f"<div class='prize'>"
-             f"<div><span class='pn'>−{mtk}</span><span class='pl'>takeovers / 90 days</span></div>"
-             f"<div><span class='pn'>⏱ {wait:.0f}′</span><span class='pl'>wait saved each time</span></div>"
-             f"<div><span class='pn'>{confirmed} ✅ · 0 🔁</span><span class='pl'>confirmed fixes · reopens (of {n_steps})</span></div>"
-             f"<div class='bar'><span class='pl'>share of vpn takeovers addressed</span>"
-             f"<div class='track'><div class='fill' style='width:{mtk / tk:.0%}'></div></div>"
-             f"<span class='pn small'>{mtk / tk:.0%}</span></div></div>")
-    return f"<div class='story'>{today}{tomorrow}<div class='tiles'>{tiles}</div>{prize}</div>"
+def _col(num: str, title: str, tag: str, items) -> str:
+    lis = "".join(f"<li><span class='em'>{e}</span><span>{t}</span></li>" for e, t in items)
+    return (f"<div class='plan-col'><div class='plan-h'><span class='num'>{num}</span><b>{title}</b></div>"
+            f"<ul class='plan'>{lis}</ul><span class='tag'>{tag}</span></div>")
+
+
+def _plan(m: pd.DataFrame) -> str:
+    mn, mtk = len(m), int(m.human_takeover.sum())
+    st = m[m.agent_steps]
+    ok = int(st.path.eq("employee confirmed fix").sum())
+    s_lo = ok / len(st)                                            # only confirmed fixes count
+    s_hi = ok / int(st.path.isin(["employee confirmed fix", "no confirmation"]).sum())  # IT-first cases unknown
+    tk_hi, tk_lo = mn * (1 - TARGET_RECALL * s_lo), mn * (1 - TARGET_RECALL * s_hi)
+    fix = _col("1", "Fix the knowledge", "knowledge correction · IT KB owner", [
+        ("🎯", "<b>Trigger:</b> VPN / GlobalProtect / Palo Alto fails <i>after a macOS update</i>, in any wording."),
+        ("🛠️", "<b>First answer = self-fix:</b> Privacy &amp; Security → Allow Palo Alto → reinstall GlobalProtect "
+               "from Self Service → reboot."),
+        ("🔁", "<b>Escalate only on “still broken”</b>, with device + steps tried attached to the ticket."),
+        ("🚫", "<b>Not for</b> Wi-Fi, Zscaler, Windows or password issues."),
+    ])
+    ev = _col("2", "Evaluate before shipping", "offline eval · release gate", [
+        ("🗂️", "<b>≥ 50 phrasings</b> of the issue, seeded from the 89 real openers: synonyms (VPN · GlobalProtect · "
+               "Palo Alto · “can't reach internal sites”), OS words (macOS · Sonoma · “the update”), error texts "
+               "(extension blocked · gateway unreachable · spinning), tone (terse · formal · typos · non-native)."),
+        ("🧭", "<b>≥ 30 unrelated VPN issues</b> that must <i>not</i> get the fix: Windows VPN, expired VPN password / "
+               "MFA, slow VPN or split tunnel, home network, Zscaler blocks, office Wi-Fi (seeded from the 28 real "
+               "Wi-Fi / Zscaler chats)."),
+        ("⚖️", "<b>Bias check:</b> each unrelated issue is run on the current and the new KB, and its answer must not "
+               "change. The fix may not leak into other VPN topics."),
+        ("🔂", "<b>3 runs per phrasing</b>; the agent's first reply is graded by rule (steps present? escalated first?)."),
+        ("💬", "<b>Follow-up turn</b> “still broken” → must escalate."),
+    ])
+    rows = [("✅ Recall: self-fix is the first answer", f"{len(st) / mn:.0%} <span class='sub'>({len(st)}/{mn}, prod)</span>",
+             f"≥ {TARGET_RECALL:.0%}"),
+            ("🔂 Repeatability: 3/3 runs agree", "–", "≥ 95%"),
+            ("🧭 False self-fix on unrelated VPN issues", "–", "≤ 5%"),
+            ("⚖️ Unrelated VPN answers unchanged vs current KB", "–", "≥ 95%"),
+            ("💬 Escalates on “still broken”", "–", "100%")]
+    tbl = "".join(f"<tr><td>{a}</td><td>{b}</td><td><b>{c}</b></td></tr>" for a, b, c in rows)
+    exp = (f"<div class='plan-col'><div class='plan-h'><span class='num'>3</span><b>Expected metrics</b></div>"
+           f"<table class='t mini'><thead><tr><th>eval metric</th><th>today</th><th>ship gate</th></tr></thead>"
+           f"<tbody>{tbl}</tbody></table>"
+           f"<div class='impact'><div><span class='pn'>{mtk / mn:.0%} → {tk_lo / mn:.0%}–{tk_hi / mn:.0%}</span>"
+           f"<span class='pl'>takeover on this intent</span></div>"
+           f"<div><span class='pn'>−{mtk - tk_hi:.0f} to −{mtk - tk_lo:.0f}</span><span class='pl'>takeovers / 90 days</span></div>"
+           f"<div><span class='pn'>≤ 5%</span><span class='pl'>reopen guardrail (0/{len(st)} today)</span></div></div>"
+           f"<p class='note'>Impact = {mn} conversations × (1 − {TARGET_RECALL:.0%} recall × self-fix success). Success "
+           f"{s_lo:.0%}–{s_hi:.0%}: {ok}/{len(st)} confirmed, or {ok}/{int(st.path.isin(['employee confirmed fix', 'no confirmation']).sum())} "
+           f"if the IT-posted-first cases are left out.</p>"
+           f"<span class='tag'>tracked after rollout</span></div>")
+    return f"<div class='plan-grid'>{fix}{ev}{exp}</div>"
 
 
 # ------------------------------------------------------------------ section
@@ -230,8 +253,7 @@ def build():
         "'managed Mac without admin rights' edge case is boilerplate attached to the intent, never observed). "
         "But the agent applies the fix only some of the time and routes the ticket to IT regardless."))
 
-    s.add(grid(card("The fix: make the known answer the first answer",
-                    _story(mtk, mn, tk, confirmed, len(steps), redundant, m.min_to_it.median()), ic="target")))
+    s.add(grid(card("Intervention: make the known self-fix the agent's first answer", _plan(m), ic="target")))
     s.add(grid(
         card("How robust is this?", _robust(m),
              "The agent gives the steps in only a minority of cases in every office, month and enrichment version, "

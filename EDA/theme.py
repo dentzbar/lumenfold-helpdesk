@@ -176,5 +176,18 @@ ul.tight {{ margin:6px 0 0; padding-left:18px; }} ul.tight li {{ margin:4px 0; }
 .prize .bar {{ grid-column:1 / -1; display:flex; align-items:center; gap:12px; }}
 .prize .track {{ flex:1; height:10px; background:#2f3346; border-radius:999px; overflow:hidden; }}
 .prize .fill {{ height:100%; background:var(--lime); border-radius:999px; }}
+.plan-grid {{ display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr)); gap:14px; }}
+.plan-col {{ position:relative; background:#fff; border:1px solid var(--muted2); border-radius:16px; padding:16px 16px 14px; display:flex; flex-direction:column; gap:10px; }}
+.plan-h {{ display:flex; align-items:center; gap:10px; font-size:16px; }}
+.plan-h .num {{ width:26px; height:26px; border-radius:50%; background:var(--primary); color:#fff; font-size:13px; font-weight:700; display:flex; align-items:center; justify-content:center; flex:none; }}
+ul.plan {{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:9px; font-size:13px; line-height:1.45; }}
+ul.plan li {{ display:flex; gap:9px; }}
+ul.plan .em {{ font-size:16px; flex:none; width:22px; text-align:center; }}
+.plan-col > .tag {{ align-self:flex-start; margin-top:auto; font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; background:var(--muted); color:var(--primary); padding:2px 8px; border-radius:999px; }}
+table.mini {{ font-size:12px; }} table.mini td, table.mini th {{ padding:6px 8px; }}
+table.mini .sub {{ color:var(--slate); font-size:11px; }}
+.impact {{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; background:var(--navy); border-radius:12px; padding:12px; }}
+.impact .pn {{ display:block; font-size:17px; font-weight:700; color:var(--lime); line-height:1.2; }}
+.impact .pl {{ font-size:10px; text-transform:uppercase; letter-spacing:.05em; color:#c7c5ff; }}
 footer {{ text-align:center; color:var(--slate); font-size:12px; padding:24px 16px; }}
 """
