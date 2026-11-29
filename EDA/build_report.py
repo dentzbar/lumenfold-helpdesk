@@ -15,24 +15,38 @@ from icons import favicon, icon, logo  # noqa: E402
 import s00_data_integrity  # noqa: E402
 import s01_distributions  # noqa: E402
 import s02_version_bias  # noqa: E402
+import s03_normalization  # noqa: E402
 
-# (tab id, tab label, Lucide icon, section modules). Each module's build() returns a Section or a list of Sections.
+# (tab id, label, Lucide icon, content). content = list of section modules, or a list of
+# sub-tabs (sub id, label, icon, modules). Each module's build() returns a Section or a list of Sections.
 TABS = [
     ("eda", "EDA · Distributions", "chart-column", [s01_distributions]),
-    ("checks", "Data checks", "shield-check", [s00_data_integrity, s02_version_bias]),
+    ("checks", "Data checks", "shield-check", [
+        ("bias", "Integrity & bias", "scale", [s00_data_integrity, s02_version_bias]),
+        ("norm", "Normalization", "wand-sparkles", [s03_normalization]),
+    ]),
 ]
 
 OUT = Path(__file__).parent / "output" / "eda_report.html"
 
 JS = """
-document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
+function resize(el) { el.querySelectorAll('.js-plotly-plot').forEach(p => Plotly.Plots.resize(p)); }
+function openTab(t, sub) {
   document.querySelectorAll('.tabs button,.tab').forEach(e => e.classList.remove('on'));
-  b.classList.add('on'); document.getElementById(b.dataset.t).classList.add('on');
-  document.querySelectorAll('#' + b.dataset.t + ' .js-plotly-plot').forEach(p => Plotly.Plots.resize(p));
-  window.scrollTo(0, 0); history.replaceState(null, '', '#' + b.dataset.t);
-});
-const h = location.hash.slice(1), b0 = document.querySelector('.tabs button[data-t="' + h + '"]');
-if (b0) b0.click();
+  const b = document.querySelector('.tabs button[data-t="' + t + '"]'); if (!b) return;
+  b.classList.add('on'); const pane = document.getElementById(t); pane.classList.add('on');
+  const subs = pane.querySelectorAll('.sub');
+  if (subs.length) {
+    const target = (sub && document.getElementById(t + '-' + sub)) || subs[0];
+    subs.forEach(x => x.classList.toggle('on', x === target));
+    sub = target.id.slice(t.length + 1);
+  }
+  resize(pane); window.scrollTo(0, 0);
+  history.replaceState(null, '', '#' + t + (subs.length ? '/' + sub : ''));
+}
+document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => openTab(b.dataset.t));
+document.querySelectorAll('.subbtn').forEach(b => b.onclick = () => openTab(b.dataset.t, b.dataset.s));
+const [h0, h1] = location.hash.slice(1).split('/'); if (h0) openTab(h0, h1);
 """
 
 
@@ -44,18 +58,38 @@ def _sections(modules):
     return out
 
 
+def _build(content):
+    """-> list of (sub_id, label, icon, sections); a plain module list becomes one unnamed sub."""
+    if content and isinstance(content[0], tuple):
+        return [(sid, lab, ic, _sections(mods)) for sid, lab, ic, mods in content]
+    return [(None, None, None, _sections(content))]
+
+
+def _body(sections) -> str:
+    return "".join(
+        f'<section id="{s.id}"><h2>{icon(s.icon, "ic ic-h2")}{s.title}</h2>'
+        + (f'<p class="lede">{s.lede}</p>' if s.lede else "") + "".join(s.blocks) + "</section>"
+        for s in sections
+    )
+
+
 def render(tabs) -> str:
     buttons, panes = "", ""
-    for i, (tid, label, ic, sections) in enumerate(tabs):
+    for i, (tid, label, ic, subs) in enumerate(tabs):
         on = " on" if i == 0 else ""
         buttons += f'<button class="{on.strip()}" data-t="{tid}">{icon(ic)}{label}</button>'
-        nav = "".join(f'<a href="#{s.id}">{icon(s.icon)}{s.title}</a>' for s in sections)
-        body = "".join(
-            f'<section id="{s.id}"><h2>{icon(s.icon, "ic ic-h2")}{s.title}</h2>'
-            + (f'<p class="lede">{s.lede}</p>' if s.lede else "") + "".join(s.blocks) + "</section>"
-            for s in sections
-        )
-        panes += f'<div class="tab{on}" id="{tid}"><nav><div class="wrap">{nav}</div></nav><main>{body}</main></div>'
+        inner = ""
+        for j, (sid, slab, sic, sections) in enumerate(subs):
+            links = "".join(f'<a href="#{s.id}">{icon(s.icon)}{s.title}</a>' for s in sections)
+            if sid is None:
+                inner += f'<nav><div class="wrap">{links}</div></nav><main>{_body(sections)}</main>'
+                continue
+            seg = "".join(f'<button class="subbtn{" on" if k == j else ""}" data-t="{tid}" data-s="{x[0]}">'
+                          f'{icon(x[2])}{x[1]}</button>' for k, x in enumerate(subs))
+            inner += (f'<div class="sub{" on" if j == 0 else ""}" id="{tid}-{sid}"><nav><div class="wrap">'
+                      f'<div class="seg">{seg}</div><span class="sep"></span>{links}</div></nav>'
+                      f'<main>{_body(sections)}</main></div>')
+        panes += f'<div class="tab{on}" id="{tid}">{inner}</div>'
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Helpdesk Agent EDA</title>
@@ -73,7 +107,7 @@ def render(tabs) -> str:
 
 
 def main():
-    tabs = [(tid, label, ic, _sections(mods)) for tid, label, ic, mods in TABS]
+    tabs = [(tid, label, ic, _build(content)) for tid, label, ic, content in TABS]
     OUT.parent.mkdir(exist_ok=True)
     OUT.write_text(render(tabs), encoding="utf-8")
     print(f"wrote {OUT} ({OUT.stat().st_size/1e6:.1f} MB)")

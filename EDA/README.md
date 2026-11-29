@@ -13,7 +13,11 @@ Add a step: create `sNN_<name>.py` with `build() -> Section | list[Section]`, th
 - [x] **s00 Data checks:** CSV = JSONL (use JSONL); 41 duplicate IDs (re-enrichments, keep latest); taxonomy break at the enrichment version change on 2026-07-11.
 - [x] **s01 Distributions:** every column with stats and a plot, coloured by enrichment version. Raw data only, no interpretation.
 - [x] **s02 Version bias** (Data checks tab): each column vs the expected 43.1/56.9 split, with ±pp per value and a 95% CI. Result: system controls and LLM judgments (sentiment, resolution, interest, ticket_type) are unbiased. Differences come from (1) renamed labels in category and sub_category, (2) finer-grained entities in v2, (3) paraphrased free text, (4) a real Slack-notifications incident on Jul 20–24.
-- [ ] **s03 Normalise v1 → v2:** sub_category/category crosswalk to v2; canonicalise entities; keep the free text as is.
+- [x] **s03 Normalise v1 → v2** (Data checks › Normalization):
+  - [x] entities: extracted vs mentioned in the transcript over time. 11 extraction changes, 6 inferred, 1 real (Slack incident), 12 stable. Don't compare raw entities across periods.
+  - [x] category/sub_category crosswalk in `normalize.py`: 309 1:1 renames, 122 split by intent, 36 v2 "Express frustration" rows fixed to complaint. 1:1 intent agreement 100%; no version bias left without the incident (p ≈ 0.6).
+  - [ ] shifts caused by the incident (user_intent, edge_cases, required_information, subdesk): flag the incident rather than normalise.
+  - [ ] rephrased free text (user_request, symptom, solution_steps): compare by meaning (embeddings) if needed.
 - [ ] **s04 Overview:** volume over time, channel, office, department; outcomes from ticket facts (takeover, reopen, ticket created).
 - [ ] **s05 Label trust:** LLM `resolution` vs ticket facts; `sentiment` vs feedback; differences by version; hand-check about 30 transcripts.
 - [ ] **s06 Unified topics:** map v1.1.0 and v2.0.0 categories to one taxonomy; cluster by request, symptom and entities; check stability across versions and with a random spot-check.

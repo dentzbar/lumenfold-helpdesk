@@ -112,5 +112,12 @@ nav a:hover .ic {{ color:#fff; }}
 .brand {{ display:flex; align-items:center; gap:14px; margin-bottom:22px; color:#fff; }}
 .brand .logo {{ height:28px; width:auto; }}
 .brand .by {{ font-size:12px; color:#c7c5ff; border-left:1px solid #3a3d52; padding-left:14px; letter-spacing:.04em; }}
+.sub {{ display:none; }} .sub.on {{ display:block; }}
+nav .wrap {{ align-items:center; }}
+.seg {{ display:inline-flex; background:var(--navy); border-radius:999px; padding:3px; gap:2px; flex:none; }}
+.subbtn {{ font:inherit; font-size:13px; font-weight:500; border:0; background:none; color:#c7c5ff; padding:5px 12px; border-radius:999px; cursor:pointer; display:inline-flex; align-items:center; gap:6px; white-space:nowrap; }}
+.subbtn .ic {{ color:inherit; width:14px; height:14px; }}
+.subbtn.on {{ background:var(--lime); color:var(--navy); }}
+.sep {{ width:1px; height:22px; background:var(--muted2); flex:none; margin:0 4px; }}
 footer {{ text-align:center; color:var(--slate); font-size:12px; padding:24px 16px; }}
 """
