@@ -6,7 +6,7 @@ import plotly.graph_objects as go
 
 from common import Section, card, fig_html, grid, load
 from icons import COLUMN
-from theme import VERSION
+from theme import PRIMARY, VERSION
 
 V = "enrichment_version"
 EMPTY = "(empty)"
@@ -104,6 +104,22 @@ def _short(s: str, n: int = 55) -> str:
     return s if len(s) <= n else s[: n - 1] + "…"
 
 
+ALL = "all"  # pseudo-version used when render_groups(split=False)
+SPLIT = "_split"  # internal colour/series column set by render_groups
+
+
+def _vname(v) -> str:
+    return "all conversations" if v == ALL else f"v{v}"
+
+
+def _vcol(v) -> str:
+    return VERSION.get(v, PRIMARY)
+
+
+def _vers(d) -> list:
+    return sorted(d[SPLIT].unique())
+
+
 def _bars(counts: pd.DataFrame, horizontal: bool, order=None) -> go.Figure:
     """counts: index=value, columns=versions. Stacked bars, hover shows % within version."""
     if order:
@@ -114,13 +130,14 @@ def _bars(counts: pd.DataFrame, horizontal: bool, order=None) -> go.Figure:
     labels = [_short(str(i)) for i in counts.index]
     fig = go.Figure()
     for v in counts.columns:
-        common = dict(name=f"v{v}", marker_color=VERSION.get(v), customdata=list(zip(share[v], counts.index)),
-                      hovertemplate="%{customdata[1]}<br>%{value} conv · %{customdata[0]:.0%} of v" + v + "<extra></extra>")
+        common = dict(name=_vname(v), marker_color=_vcol(v), customdata=list(zip(share[v], counts.index)),
+                      hovertemplate="%{customdata[1]}<br>%{value} conv · %{customdata[0]:.0%} of " + _vname(v)
+                                    + "<extra></extra>")
         if horizontal:
             fig.add_bar(y=labels, x=counts[v], orientation="h", **common)
         else:
             fig.add_bar(x=labels, y=counts[v], **common)
-    fig.update_layout(barmode="stack", legend_title_text="")
+    fig.update_layout(barmode="stack", legend_title_text="", showlegend=len(counts.columns) > 1)
     return fig
 
 
@@ -129,7 +146,7 @@ def _height(n_bars: int) -> int:
 
 
 def _crosstab(values: pd.Series, d: pd.DataFrame) -> pd.DataFrame:
-    return pd.crosstab(values, d[V]).reindex(columns=sorted(VERSION), fill_value=0)
+    return pd.crosstab(values, d[SPLIT]).reindex(columns=_vers(d), fill_value=0)
 
 
 # ---------- per-kind renderers: return (stats_html, plot_html) ---------------
@@ -145,25 +162,25 @@ def r_cat(d, c):
 
 def r_bool(d, c):
     s = d[c].map({True: "true", False: "false"})
-    by = d.groupby(V)[c].mean()
-    st = _stats([("true", _pct(d[c].mean()))] + [(f"true in v{v}", _pct(by[v])) for v in by.index])
+    by = d.groupby(SPLIT)[c].mean()
+    st = _stats([("true", _pct(d[c].mean()))] + ([(f"true in v{v}", _pct(by[v])) for v in by.index] if len(by) > 1 else []))
     return st, fig_html(_bars(_crosstab(s, d), False, ["true", "false"]), 300)
 
 
 def r_num(d, c):
     s = d[c]
-    med = d.groupby(V)[c].median()
+    med = d.groupby(SPLIT)[c].median()
     st = _stats([("median", f"{s.median():g}"), ("mean", f"{s.mean():.1f}"), ("range", f"{s.min():g}–{s.max():g}")]
-                + [(f"median v{v}", f"{med[v]:g}") for v in med.index])
+                + ([(f"median v{v}", f"{med[v]:g}") for v in med.index] if len(med) > 1 else []))
     fig = go.Figure()
     discrete = s.nunique() <= 15
-    for v, g in d.groupby(V):
+    for v, g in d.groupby(SPLIT):
         if discrete:
             vc = g[c].value_counts().sort_index()
-            fig.add_bar(x=vc.index, y=vc.values, name=f"v{v}", marker_color=VERSION[v])
+            fig.add_bar(x=vc.index, y=vc.values, name=_vname(v), marker_color=_vcol(v))
         else:
-            fig.add_histogram(x=g[c], name=f"v{v}", marker_color=VERSION[v], opacity=0.75, nbinsx=40)
-    fig.update_layout(barmode="stack" if discrete else "overlay", bargap=0.08)
+            fig.add_histogram(x=g[c], name=_vname(v), marker_color=_vcol(v), opacity=0.75, nbinsx=40)
+    fig.update_layout(barmode="stack" if discrete else "overlay", bargap=0.08, showlegend=d[SPLIT].nunique() > 1)
     return st, fig_html(fig, 320)
 
 
@@ -172,9 +189,9 @@ def r_time(d, c):
     wk = s.dt.to_period("W").dt.start_time
     st = _stats([("from", f"{s.min():%Y-%m-%d}"), ("to", f"{s.max():%Y-%m-%d}"),
                  ("per week (median)", int(wk.value_counts().median()))])
-    xt = pd.crosstab(wk, d[V]).reindex(columns=sorted(VERSION), fill_value=0)
-    fig = go.Figure([go.Bar(x=xt.index, y=xt[v], name=f"v{v}", marker_color=VERSION[v]) for v in xt.columns])
-    fig.update_layout(barmode="stack")
+    xt = pd.crosstab(wk, d[SPLIT]).reindex(columns=_vers(d), fill_value=0)
+    fig = go.Figure([go.Bar(x=xt.index, y=xt[v], name=_vname(v), marker_color=_vcol(v)) for v in xt.columns])
+    fig.update_layout(barmode="stack", showlegend=len(xt.columns) > 1)
     return st, fig_html(fig, 320)
 
 
@@ -193,13 +210,13 @@ def r_text(d, c):
 
 def r_list(d, c):
     n = d[c].apply(lambda x: len(x) if isinstance(x, list) else 0)
-    ex = d[[c, V]].explode(c).dropna(subset=[c])
+    ex = d[[c, SPLIT]].explode(c).dropna(subset=[c])
     vc = ex[c].value_counts()
     st = _stats([("unique entities", vc.size), ("rows with none", _pct((n == 0).mean())),
                  ("per row (mean)", f"{n.mean():.1f}")])
     top = vc.index[:TOP]
     ex = ex[ex[c].isin(top)]
-    xt = pd.crosstab(ex[c], ex[V]).reindex(columns=sorted(VERSION), fill_value=0)
+    xt = pd.crosstab(ex[c], ex[SPLIT]).reindex(columns=_vers(d), fill_value=0)
     return st + f"<p class='note'>Top {TOP} of {vc.size} entities.</p>", fig_html(_bars(xt, True), _height(len(xt)))
 
 
@@ -220,12 +237,12 @@ def r_ticket(d, c):
 
 
 def r_transcript(d, c):
-    rows = d[[c, V]].explode(c)
+    rows = d[[c, SPLIT]].explode(c)
     rows["actor_role"] = rows[c].str.get("actor_role")
     has_op = d[c].apply(lambda t: any(m.get("actor_role") == "it_operator" for m in t))
     st = _stats([("messages", f"{len(rows):,}"), ("per conversation (median)", int(d[c].str.len().median())),
                  ("with IT operator", _pct(has_op.mean()))])
-    xt = pd.crosstab(rows["actor_role"], rows[V]).reindex(columns=sorted(VERSION), fill_value=0)
+    xt = pd.crosstab(rows["actor_role"], rows[SPLIT]).reindex(columns=_vers(d), fill_value=0)
     return st, fig_html(_bars(xt, False, ["employee", "agent", "it_operator"]), 300)
 
 
@@ -241,10 +258,12 @@ R = {"cat": r_cat, "bool": r_bool, "num": r_num, "time": r_time, "text": r_text,
      "email": r_email, "ticket": r_ticket, "transcript": r_transcript, "id": r_id, "const": r_const}
 
 
-def render_groups(d, cols: dict, prefix: str, lede: str, group_icon: dict) -> list:
-    """One Section per group; one card per column. cols = {group: {column: (title, kind)}}."""
-    n = d[V].value_counts().sort_index()
-    legend = " · ".join(f'<span style="color:{VERSION[v]}">■</span> v{v} ({n[v]} conv)' for v in n.index)
+def render_groups(d, cols: dict, prefix: str, lede: str, group_icon: dict, split: bool = True) -> list:
+    """One Section per group; one card per column. cols = {group: {column: (title, kind)}}.
+    split=False draws every conversation as one series (no v1/v2 colouring)."""
+    d = d.assign(**{SPLIT: d[V] if split else ALL})
+    n = d[SPLIT].value_counts().sort_index()
+    legend = " · ".join(f'<span style="color:{_vcol(v)}">■</span> {_vname(v)} ({n[v]} conv)' for v in n.index)
     out = []
     for i, (group, gcols) in enumerate(cols.items()):
         s = Section(f"{prefix}-{i}", group, (lede.format(n=len(d), legend=legend) if i == 0 else ""),

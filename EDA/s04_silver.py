@@ -129,8 +129,8 @@ def build():
                     ("relevant", len(covered) - n_bad), ("not relevant", n_bad)]))
 
     groups = render_groups(d, COLS, "silver",
-                           "{n:,} conversations. Colour = enrichment version: {legend}. "
-                           "Hover a bar for the share within its version.", GROUP_ICON)
+                           "{n:,} normalised conversations, shown as one population (no version split).",
+                           GROUP_ICON, split=False)
     for s, g in zip(groups, COLS):
         if g == NOT_RELEVANT:
             s.lede = "Kept for completeness only. Superseded, redundant, constant or pipeline metadata."
