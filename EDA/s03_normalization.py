@@ -1,4 +1,4 @@
-"""Data checks › Normalization: handle each non-ok verdict from the bias check, one by one."""
+"""Data Processing › Normalization: handle each non-ok verdict from the bias check, one by one."""
 import re
 from html import escape
 
@@ -89,7 +89,7 @@ def _entity_scatter(d, t, txt, mode: str) -> go.Figure:
 
 
 def entities_section(d) -> Section:
-    s = Section("norm-entities", "1 · entities: extraction vs reality", icon="boxes", lede=(
+    s = Section("norm-entities", "Entities: extraction vs reality", icon="boxes", lede=(
         "Entities are free extraction, so there is no clean v1→v2 mapping. The useful question is whether a "
         "change over time reflects <b>employees talking about something new</b> (a release, a platform, an "
         "incident) or <b>the extractor behaving differently</b>. To check, each entity is plotted twice over time: "
@@ -154,7 +154,7 @@ def _hier_table(g: pd.DataFrame, cat: str, sub: str) -> pd.DataFrame:
 
 
 def taxonomy_section(d) -> Section:
-    s = Section("norm-taxonomy", "2 · category & sub_category: v1 → v2 crosswalk", icon="git-branch", lede=(
+    s = Section("norm-taxonomy", "Category & sub_category: v1 → v2 crosswalk", icon="git-branch", lede=(
         "Map each v1 <code>sub_category</code> to a v2 one, then take the category from the v2 hierarchy, where each "
         "sub-category sits under exactly one category. Where a v1 sub-category splits into several v2 ones, the "
         "conversation's <code>user_intent</code> decides, because intent strings are shared across versions. "
@@ -242,7 +242,7 @@ def _retest(d) -> str:
 
 def build():
     d = N.apply(load())
-    intro = Section("norm", "Normalization", icon="wand-sparkles", lede=(
+    intro = Section("norm", "Overview", icon="wand-sparkles", lede=(
         "Each non-ok verdict from the bias check, handled one at a time. "
         "Order: <b>entities</b> (label change, no mapping possible) → <b>category / sub_category</b> (label change, "
         "crosswalk). Rephrased free text and the incident-driven shifts come next."))

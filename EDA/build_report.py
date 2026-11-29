@@ -17,11 +17,13 @@ import s01_distributions  # noqa: E402
 import s02_version_bias  # noqa: E402
 import s03_normalization  # noqa: E402
 
-# (tab id, label, Lucide icon, content). content = list of section modules, or a list of
-# sub-tabs (sub id, label, icon, modules). Each module's build() returns a Section or a list of Sections.
+# (tab id, label, Lucide icon, sub-tabs). Each sub-tab = (sub id, label, icon, section modules).
+# Each module's build() returns a Section or a list of Sections.
 TABS = [
-    ("eda", "EDA · Distributions", "chart-column", [s01_distributions]),
-    ("checks", "Data checks", "shield-check", [
+    ("eda", "EDA", "chart-column", [
+        ("raw", "Raw data", "table", [s01_distributions]),
+    ]),
+    ("processing", "Data Processing", "shield-check", [
         ("bias", "Integrity & bias", "scale", [s00_data_integrity, s02_version_bias]),
         ("norm", "Normalization", "wand-sparkles", [s03_normalization]),
     ]),
@@ -58,11 +60,9 @@ def _sections(modules):
     return out
 
 
-def _build(content):
-    """-> list of (sub_id, label, icon, sections); a plain module list becomes one unnamed sub."""
-    if content and isinstance(content[0], tuple):
-        return [(sid, lab, ic, _sections(mods)) for sid, lab, ic, mods in content]
-    return [(None, None, None, _sections(content))]
+def _toc(sections) -> str:
+    items = "".join(f'<li><a href="#{s.id}">{icon(s.icon)}<span>{s.title}</span></a></li>' for s in sections)
+    return f'<div class="toc"><div class="toc-h">{icon("list-ordered")}Contents</div><ol>{items}</ol></div>'
 
 
 def _body(sections) -> str:
@@ -80,15 +80,11 @@ def render(tabs) -> str:
         buttons += f'<button class="{on.strip()}" data-t="{tid}">{icon(ic)}{label}</button>'
         inner = ""
         for j, (sid, slab, sic, sections) in enumerate(subs):
-            links = "".join(f'<a href="#{s.id}">{icon(s.icon)}{s.title}</a>' for s in sections)
-            if sid is None:
-                inner += f'<nav><div class="wrap">{links}</div></nav><main>{_body(sections)}</main>'
-                continue
             seg = "".join(f'<button class="subbtn{" on" if k == j else ""}" data-t="{tid}" data-s="{x[0]}">'
                           f'{icon(x[2])}{x[1]}</button>' for k, x in enumerate(subs))
-            inner += (f'<div class="sub{" on" if j == 0 else ""}" id="{tid}-{sid}"><nav><div class="wrap">'
-                      f'<div class="seg">{seg}</div><span class="sep"></span>{links}</div></nav>'
-                      f'<main>{_body(sections)}</main></div>')
+            inner += (f'<div class="sub{" on" if j == 0 else ""}" id="{tid}-{sid}">'
+                      f'<nav><div class="wrap"><div class="seg">{seg}</div></div></nav>'
+                      f'<main>{_toc(sections)}{_body(sections)}</main></div>')
         panes += f'<div class="tab{on}" id="{tid}">{inner}</div>'
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -107,7 +103,8 @@ def render(tabs) -> str:
 
 
 def main():
-    tabs = [(tid, label, ic, _build(content)) for tid, label, ic, content in TABS]
+    tabs = [(tid, label, ic, [(sid, sl, si, _sections(m)) for sid, sl, si, m in subs])
+            for tid, label, ic, subs in TABS]
     OUT.parent.mkdir(exist_ok=True)
     OUT.write_text(render(tabs), encoding="utf-8")
     print(f"wrote {OUT} ({OUT.stat().st_size/1e6:.1f} MB)")

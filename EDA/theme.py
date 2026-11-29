@@ -119,5 +119,14 @@ nav .wrap {{ align-items:center; }}
 .subbtn .ic {{ color:inherit; width:14px; height:14px; }}
 .subbtn.on {{ background:var(--lime); color:var(--navy); }}
 .sep {{ width:1px; height:22px; background:var(--muted2); flex:none; margin:0 4px; }}
+.toc {{ background:#fff; border-radius:16px; padding:18px 22px; margin-top:24px; border-left:4px solid var(--lime); }}
+.toc-h {{ display:flex; align-items:center; gap:8px; font-weight:600; font-size:13px; text-transform:uppercase; letter-spacing:.06em; color:var(--slate); margin-bottom:8px; }}
+.toc ol {{ margin:0; padding:0; list-style:none; columns:2 260px; column-gap:24px; counter-reset:toc; }}
+.toc li {{ counter-increment:toc; break-inside:avoid; }}
+.toc a {{ display:flex; align-items:center; gap:10px; padding:6px 8px; border-radius:10px; text-decoration:none; color:var(--navy); font-size:14px; }}
+.toc a::before {{ content:counter(toc, decimal-leading-zero); font-size:11px; color:var(--slate); width:18px; }}
+.toc a:hover {{ background:var(--muted); }}
+.toc a .ic {{ width:16px; height:16px; }}
+section {{ scroll-margin-top:110px; }}
 footer {{ text-align:center; color:var(--slate); font-size:12px; padding:24px 16px; }}
 """

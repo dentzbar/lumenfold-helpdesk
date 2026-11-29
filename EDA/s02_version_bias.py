@@ -1,4 +1,4 @@
-"""Data checks: is each column biased by the enrichment-version switch (v1.1.0 -> v2.0.0)?
+"""Data Processing › Integrity & bias: is each column biased by the enrichment-version switch (v1.1.0 -> v2.0.0)?
 
 Null hypothesis: the version split of every value equals the overall split (v1 = 43.1% of conversations).
 Deviation per value is shown in percentage points (pp) with a 95% Wilson CI.
