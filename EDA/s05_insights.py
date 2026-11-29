@@ -204,8 +204,7 @@ def focus_table(x: pd.DataFrame) -> tuple:
         category=("category_norm", "first"), n=("any", "size"), tk=("human_takeover", "sum"),
         ro=("reopened_within_7d", "sum"), both=("both", "sum"), any=("any", "sum"))
     g = g.sort_values(["any", "n"], ascending=False)
-    cols = [("tk", "takeover", "101,96,253"), ("ro", "reopened 7d", "255,95,87"),
-            ("both", "both", "25,28,40"), ("any", "any (OR)", "192,53,46")]
+    cols = [("tk", "takeover", "101,96,253"), ("ro", "reopened 7d", "255,95,87"), ("any", "any (OR)", "192,53,46")]
     rows = ""
     for i, (sub, r) in enumerate(g.iterrows(), 1):
         cells = "".join(
@@ -213,11 +212,10 @@ def focus_table(x: pd.DataFrame) -> tuple:
             for c, _, rgb in cols)
         rows += (f"<tr><td data-v='{i}'>{i}</td><td data-v='{sub}'><b>{sub}</b><br>"
                  f"<span style='font-size:11px;color:#66688f'>{r.category}</span></td>"
-                 f"<td data-v='{r.n}'>{int(r.n)}</td>{cells}"
-                 f"<td data-v='{r['any'] / r.n:.4f}'>{r['any'] / r.n:.0%}</td></tr>")
+                 f"<td data-v='{r.n}'>{int(r.n)}</td>{cells}</tr>")
     head = "".join(f"<th class='sort'>{lab}<br><span style='font-weight:400'>count · rate</span></th>" for _, lab, _ in cols)
     html = ('<table class="t heat sortable"><thead><tr><th class="sort">#</th><th class="sort">sub-category</th>'
-            f'<th class="sort">n</th>{head}<th class="sort">any rate</th></tr></thead><tbody>{rows}</tbody></table>')
+            f'<th class="sort">n</th>{head}</tr></thead><tbody>{rows}</tbody></table>')
     return html, g, x
 
 
@@ -283,7 +281,6 @@ def anatomy_section(d) -> list:
     s.add(grid(card("Sub-categories by takeover and reopen", html,
                     "Ranked by <b>any (OR) count</b>: how many conversations had a takeover, a reopen, or both. That "
                     "measures how recurring the problem is. Click a column header to re-sort. Heat = count. "
-                    "<b>both</b> marks 'the agent did the wrong thing and a human corrected it'. "
                     f"Top 5: <b>{', '.join(g.index[:5])}</b>. Complaints and the Slack incident are excluded.",
                     ic="flame")))
     return [s, sankeys_section(xx, g)]
