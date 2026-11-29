@@ -184,7 +184,9 @@ def _anatomy(d: pd.DataFrame):
              top_3=top("avoid_n", lambda v: f"{v:.0f}"),
              trade_off="Strips out by-design handoffs. Crude for now: the by-design rule only checks the approval tag. "
                        "Needs a transcript check."),
-        dict(option="D. Two lenses (recommended)", ranking="takeover count AND reopen count",
+        dict(option="D. Two lenses (recommended)",
+             ranking="two separate rankings: takeover count, and separately reopen count (not combined with OR, "
+                     "because takeover would dominate and it becomes option A)",
              top_3=f"{top('takeover_n', lambda v: f'{v} takeovers').split(', ')[0]}; "
                    f"{top('reopen_n', lambda v: f'{v} reopens').split(', ')[0]}; then printing or mailbox_access",
              trade_off="Captures both failure modes, and each maps to a different fix (integration or automation vs. "
