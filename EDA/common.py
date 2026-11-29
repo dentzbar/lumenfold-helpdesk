@@ -28,6 +28,7 @@ class Section:
     lede: str = ""
     blocks: List[str] = field(default_factory=list)
     icon: str = "sparkles"  # Lucide icon name
+    boxed: bool = False  # render with a border, separated from neighbouring sections
 
     def add(self, html: str) -> "Section":
         self.blocks.append(html)

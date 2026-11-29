@@ -142,5 +142,15 @@ table.t th .ic {{ color:inherit; width:15px; height:15px; }}
 table.sortable th:hover {{ color:var(--primary); }}
 table.sortable th[data-dir="asc"]::after {{ content:" ▲"; color:var(--primary); }}
 table.sortable th[data-dir="desc"]::after {{ content:" ▼"; color:var(--primary); }}
+section.boxed {{ border:2px solid var(--primary); border-radius:22px; padding:26px 26px 30px; background:rgba(255,255,255,.55); margin-top:40px; }}
+section.boxed > h2 {{ font-size:26px; }}
+.chat {{ display:flex; flex-direction:column; gap:6px; font-size:13px; }}
+.chat .m {{ padding:8px 12px; border-radius:12px; max-width:92%; line-height:1.45; }}
+.chat .m b {{ display:block; font-size:10px; text-transform:uppercase; letter-spacing:.06em; margin-bottom:2px; opacity:.7; }}
+.chat .employee {{ background:#f1f1f6; align-self:flex-start; }}
+.chat .agent {{ background:#eeedff; align-self:flex-end; }}
+.chat .it_operator {{ background:#fdf1d9; align-self:flex-end; }}
+.chat .hl {{ background:var(--lime); padding:0 3px; border-radius:3px; }}
+ul.tight {{ margin:6px 0 0; padding-left:18px; }} ul.tight li {{ margin:4px 0; }}
 footer {{ text-align:center; color:var(--slate); font-size:12px; padding:24px 16px; }}
 """

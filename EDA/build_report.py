@@ -18,6 +18,7 @@ import s02_version_bias  # noqa: E402
 import s03_normalization  # noqa: E402
 import s04_silver  # noqa: E402
 import s05_insights  # noqa: E402
+import s06_focus_vpn  # noqa: E402
 from common import write_normalized  # noqa: E402
 
 # (tab id, label, Lucide icon, sub-tabs). Each sub-tab = (sub id, label, icon, section modules).
@@ -31,6 +32,9 @@ TABS = [
     ]),
     ("insights", "Insights", "lightbulb", [
         ("freq", "Frequency vs failure", "crosshair", [s05_insights]),
+    ]),
+    ("focus", "Focused analysis", "target", [
+        ("vpn", "1 · VPN", "network", [s06_focus_vpn]),
     ]),
 ]
 
@@ -80,9 +84,12 @@ def _toc(sections) -> str:
     return f'<div class="toc"><div class="toc-h">{icon("list-ordered")}Contents</div><ol>{items}</ol></div>'
 
 
+BOXED = ' class="boxed"'
+
+
 def _body(sections) -> str:
     return "".join(
-        f'<section id="{s.id}"><h2>{icon(s.icon, "ic ic-h2")}{s.title}</h2>'
+        f'<section id="{s.id}"{BOXED if s.boxed else ""}><h2>{icon(s.icon, "ic ic-h2")}{s.title}</h2>'
         + (f'<p class="lede">{s.lede}</p>' if s.lede else "") + "".join(s.blocks) + "</section>"
         for s in sections
     )
