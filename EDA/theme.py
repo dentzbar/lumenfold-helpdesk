@@ -152,5 +152,29 @@ section.boxed > h2 {{ font-size:26px; }}
 .chat .it_operator {{ background:#fdf1d9; align-self:flex-end; }}
 .chat .hl {{ background:var(--lime); padding:0 3px; border-radius:3px; }}
 ul.tight {{ margin:6px 0 0; padding-left:18px; }} ul.tight li {{ margin:4px 0; }}
+.story {{ display:flex; flex-direction:column; gap:14px; margin-top:4px; }}
+.flow {{ display:flex; flex-wrap:wrap; align-items:center; gap:6px; padding:12px 14px; border-radius:14px; }}
+.flow.today {{ background:#f4f4f8; }}
+.flow.tomorrow {{ background:#f3ffd9; border:1px solid #d9f59a; }}
+.flow .lbl {{ font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.08em; color:var(--slate); width:78px; }}
+.flow .step {{ display:inline-flex; align-items:center; gap:6px; background:#fff; border-radius:999px; padding:5px 12px; font-size:13px; box-shadow:0 1px 2px rgba(25,28,40,.08); }}
+.flow .step.bad {{ background:#ffe3e1; color:#c0352e; font-weight:600; }}
+.flow .step.good {{ background:var(--lime); font-weight:600; }}
+.flow .em {{ font-size:16px; }}
+.flow .arr {{ color:var(--slate); font-weight:700; }}
+.tiles {{ display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px; }}
+.tile {{ position:relative; background:#fff; border:1px solid var(--muted2); border-radius:16px; padding:16px 16px 14px; }}
+.tile .num {{ position:absolute; top:12px; right:14px; width:24px; height:24px; border-radius:50%; background:var(--primary); color:#fff; font-size:12px; font-weight:700; display:flex; align-items:center; justify-content:center; }}
+.tile .big {{ font-size:28px; line-height:1; margin-bottom:8px; }}
+.tile b {{ font-size:15px; }}
+.tile p {{ margin:4px 0 8px; font-size:13px; color:var(--slate); }}
+.tile .tag {{ font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; background:var(--muted); color:var(--primary); padding:2px 8px; border-radius:999px; }}
+.prize {{ display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:14px; align-items:center; background:var(--navy); color:#fff; border-radius:16px; padding:16px 20px; }}
+.prize .pn {{ display:block; font-size:24px; font-weight:700; color:var(--lime); }}
+.prize .pn.small {{ font-size:16px; display:inline; margin-left:8px; }}
+.prize .pl {{ font-size:11px; text-transform:uppercase; letter-spacing:.06em; color:#c7c5ff; }}
+.prize .bar {{ grid-column:1 / -1; display:flex; align-items:center; gap:12px; }}
+.prize .track {{ flex:1; height:10px; background:#2f3346; border-radius:999px; overflow:hidden; }}
+.prize .fill {{ height:100%; background:var(--lime); border-radius:999px; }}
 footer {{ text-align:center; color:var(--slate); font-size:12px; padding:24px 16px; }}
 """

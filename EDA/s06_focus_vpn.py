@@ -155,6 +155,40 @@ def _robust(m: pd.DataFrame) -> str:
     return table(t)
 
 
+# ------------------------------------------------------------------ intervention story
+def _flow(kind: str, label: str, steps) -> str:
+    chips = "<span class='arr'>→</span>".join(
+        f"<span class='step{' ' + c if c else ''}'><span class='em'>{e}</span>{t}</span>" for e, t, c in steps)
+    return f"<div class='flow {kind}'><span class='lbl'>{label}</span>{chips}</div>"
+
+
+def _story(mtk, mn, tk, confirmed, n_steps, redundant, wait) -> str:
+    today = _flow("today", "Today", [
+        ("💻", "macOS update", ""), ("🔌", "VPN down", ""), ("🤖", "“ticket opened”", ""),
+        ("⏳", f"~{wait:.0f} min", ""), ("🧑‍🔧", "IT: same fix", ""), ("📉", f"{mtk / mn:.0%} takeover", "bad")])
+    tomorrow = _flow("tomorrow", "Tomorrow", [
+        ("💻", "macOS update", ""), ("🔌", "VPN down", ""), ("🤖", "“Allow Palo Alto + reinstall”", ""),
+        ("✅", "fixed in minutes", "good"), ("🧑‍🔧", "IT only if it fails", "")])
+    tiles = "".join(
+        f"<div class='tile'><div class='num'>{i}</div><div class='big'>{e}</div><b>{h}</b><p>{t}</p>"
+        f"{f'<span class=tag>{tag}</span>' if tag else ''}</div>"
+        for i, e, h, t, tag in [
+            (1, "🗣️", "Self-fix first", "Lead with the 4 steps. Escalate only on “still broken”.", "agent behaviour"),
+            (2, "🎫", "Ticket only on failure", f"No IT handoff until the fix fails. Ends redundant IT posts ({redundant}).",
+             "agent flow"),
+            (3, "🛡️", "Prevent it", "IT pre-approves the extension via Kandji MDM. The bug never starts.",
+             "IT-owned · optional"),
+        ])
+    prize = (f"<div class='prize'>"
+             f"<div><span class='pn'>−{mtk}</span><span class='pl'>takeovers / 90 days</span></div>"
+             f"<div><span class='pn'>⏱ {wait:.0f}′</span><span class='pl'>wait saved each time</span></div>"
+             f"<div><span class='pn'>{confirmed} ✅ · 0 🔁</span><span class='pl'>confirmed fixes · reopens (of {n_steps})</span></div>"
+             f"<div class='bar'><span class='pl'>share of vpn takeovers addressed</span>"
+             f"<div class='track'><div class='fill' style='width:{mtk / tk:.0%}'></div></div>"
+             f"<span class='pn small'>{mtk / tk:.0%}</span></div></div>")
+    return f"<div class='story'>{today}{tomorrow}<div class='tiles'>{tiles}</div>{prize}</div>"
+
+
 # ------------------------------------------------------------------ section
 def build():
     v = frame()
@@ -196,20 +230,9 @@ def build():
         "'managed Mac without admin rights' edge case is boilerplate attached to the intent, never observed). "
         "But the agent applies the fix only some of the time and routes the ticket to IT regardless."))
 
+    s.add(grid(card("The fix: make the known answer the first answer",
+                    _story(mtk, mn, tk, confirmed, len(steps), redundant, m.min_to_it.median()), ic="target")))
     s.add(grid(
-        card("Intervention: correct the agent's behaviour (not new knowledge)",
-             "<ul class='tight'>"
-             "<li><b>1 · Self-fix first.</b> For <i>VPN after macOS update</i>, answer with the documented steps "
-             "(Privacy &amp; Security → Allow Palo Alto → reinstall from Self Service → reboot); escalate only if "
-             "the employee reports it still fails.</li>"
-             "<li><b>2 · No ticket to IT until the self-fix fails.</b> This removes redundant IT posts like "
-             "example B.</li>"
-             "<li><b>3 · Upstream (optional, IT-owned):</b> pre-approve the Palo Alto system extension through "
-             "MDM (Kandji is in their stack), so OS updates stop breaking the VPN at all.</li></ul>"
-             f"<p class='note'><b>Size of the prize:</b> up to {mtk} takeovers per 90 days "
-             f"({mtk / n:.0%} of all vpn conversations), each with a ~{m.min_to_it.median():.0f} min wait. "
-             f"Observed self-fix success: {confirmed} of {len(steps)} employees given the steps confirmed it works, "
-             "0 reopened.</p>", ic="target"),
         card("How robust is this?", _robust(m),
              "The agent gives the steps in only a minority of cases in every office, month and enrichment version, "
              "and never on portal or Teams, so the behaviour is systematic, not a one-off. It also tracks the outcome: "
