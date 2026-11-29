@@ -186,51 +186,107 @@ def _heat(v: float, vmax: float, rgb: str) -> str:
     return f'background:rgba({rgb},{a:.2f});color:{fg}'
 
 
+OUTCOME4 = {"takeover only": "101,96,253", "reopen only": "255,95,87", "both": "25,28,40", "neither": "200,200,215"}
+
+
+def _outcome4(x: pd.DataFrame) -> pd.Series:
+    t, r = x.human_takeover, x.reopened_within_7d
+    return pd.Series(np.select([t & r, t & ~r, ~t & r], ["both", "takeover only", "reopen only"], "neither"),
+                     index=x.index)
+
+
 def focus_table(x: pd.DataFrame) -> tuple:
-    """Per sub-category: takeover and reopen (count · rate), heat by count, sorted by combined score."""
-    x = x[x.sub_category_norm.ne("complaint")]
+    """Per sub-category: takeover, reopen, both, any (OR). Heat by count; default sort = any count."""
+    x = x[x.sub_category_norm.ne("complaint")].copy()
+    x["both"] = x.human_takeover & x.reopened_within_7d
+    x["any"] = x.human_takeover | x.reopened_within_7d
     g = x.groupby("sub_category_norm").agg(
-        category=("category_norm", "first"), n=("bad", "size"),
-        tk=("human_takeover", "sum"), ro=("reopened_within_7d", "sum"))
-    g["tk_rate"], g["ro_rate"] = g.tk / g.n, g.ro / g.n
-    g["tk_share"], g["ro_share"] = g.tk / g.tk.sum(), g.ro / g.ro.sum()
-    g["score"] = (g.tk_share + g.ro_share) / 2
-    g = g.sort_values("score", ascending=False)
+        category=("category_norm", "first"), n=("any", "size"), tk=("human_takeover", "sum"),
+        ro=("reopened_within_7d", "sum"), both=("both", "sum"), any=("any", "sum"))
+    g = g.sort_values(["any", "n"], ascending=False)
+    cols = [("tk", "takeover", "101,96,253"), ("ro", "reopened 7d", "255,95,87"),
+            ("both", "both", "25,28,40"), ("any", "any (OR)", "192,53,46")]
     rows = ""
     for i, (sub, r) in enumerate(g.iterrows(), 1):
-        rows += (f"<tr><td>{i}</td><td><b>{sub}</b><br><span style='font-size:11px;color:#66688f'>{r.category}</span></td>"
-                 f"<td>{int(r.n)}</td>"
-                 f"<td style='{_heat(r.tk, g.tk.max(), '101,96,253')}'><b>{int(r.tk)}</b> · {r.tk_rate:.0%}</td>"
-                 f"<td style='{_heat(r.ro, g.ro.max(), '255,95,87')}'><b>{int(r.ro)}</b> · {r.ro_rate:.0%}</td>"
-                 f"<td style='{_heat(r.score, g.score.max(), '25,28,40')}'><b>{r.score:.1%}</b></td></tr>")
-    html = ('<table class="t heat"><thead><tr><th>#</th><th>sub-category</th><th>n</th>'
-            '<th>takeover<br><span style="font-weight:400">count · rate</span></th>'
-            '<th>reopened 7d<br><span style="font-weight:400">count · rate</span></th>'
-            '<th>combined score<br><span style="font-weight:400">avg share of all failures</span></th></tr></thead>'
-            f"<tbody>{rows}</tbody></table>")
-    return html, g
+        cells = "".join(
+            f"<td data-v='{r[c]}' style='{_heat(r[c], g[c].max(), rgb)}'><b>{int(r[c])}</b> · {r[c] / r.n:.0%}</td>"
+            for c, _, rgb in cols)
+        rows += (f"<tr><td data-v='{i}'>{i}</td><td data-v='{sub}'><b>{sub}</b><br>"
+                 f"<span style='font-size:11px;color:#66688f'>{r.category}</span></td>"
+                 f"<td data-v='{r.n}'>{int(r.n)}</td>{cells}"
+                 f"<td data-v='{r['any'] / r.n:.4f}'>{r['any'] / r.n:.0%}</td></tr>")
+    head = "".join(f"<th class='sort'>{lab}<br><span style='font-weight:400'>count · rate</span></th>" for _, lab, _ in cols)
+    html = ('<table class="t heat sortable"><thead><tr><th class="sort">#</th><th class="sort">sub-category</th>'
+            f'<th class="sort">n</th>{head}<th class="sort">any rate</th></tr></thead><tbody>{rows}</tbody></table>')
+    return html, g, x
 
 
-def anatomy_section(d) -> Section:
+def _sankey_sub(x: pd.DataFrame, sub: str) -> go.Figure:
+    """sub_category_norm → ticket_type → user_intent → outcome."""
+    g = x[x.sub_category_norm.eq(sub)].copy()
+    g["outcome"] = _outcome4(g)
+    short = lambda t: t if len(t) <= 42 else t[:41] + "…"
+    g["intent"] = g.user_intent.map(short)
+    levels = [("sub_category_norm", "sub"), ("ticket_type", "type"), ("intent", "intent"), ("outcome", "out")]
+    nodes, idx = [], {}
+    for col, tag in levels:
+        for v in g[col].value_counts().index:
+            idx[(tag, v)] = len(nodes)
+            nodes.append((tag, v))
+    src, tgt, val, colr = [], [], [], []
+    for (a, ta), (b, tb) in zip(levels[:-1], levels[1:]):
+        f = g.groupby([a, b]).size()
+        for (va, vb), n in f.items():
+            src.append(idx[(ta, va)]); tgt.append(idx[(tb, vb)]); val.append(int(n))
+            colr.append(f"rgba({OUTCOME4[vb]},0.45)" if tb == "out" else "rgba(101,96,253,0.18)")
+    ncol = [f"rgb({OUTCOME4[v]})" if t == "out" else NAVY for t, v in nodes]
+    counts = {}
+    for col, tag in levels:
+        for v, c in g[col].value_counts().items():
+            counts[(tag, v)] = int(c)
+    labels = [f"{v} ({counts[(t, v)]})" for t, v in nodes]
+    fig = go.Figure(go.Sankey(
+        arrangement="snap",
+        node=dict(label=labels, color=ncol, pad=12, thickness=12, line=dict(width=0)),
+        link=dict(source=src, target=tgt, value=val, color=colr,
+                  hovertemplate="%{source.label} → %{target.label}: %{value}<extra></extra>")))
+    fig.update_layout(font=dict(size=11), margin=dict(l=10, r=10, t=10, b=10))
+    return fig
+
+
+def sankeys_section(x: pd.DataFrame, g: pd.DataFrame, k: int = 5) -> Section:
+    s = Section("ins-sankey", f"Top {k} sub-categories: where the failures come from", icon="git-branch", lede=(
+        "For the top sub-categories by <b>any (OR)</b> count: sub-category → ticket type → intent → outcome. "
+        "<b style='color:#6560fd'>takeover only</b> · <b style='color:#ff5f57'>reopen only</b> · "
+        "<b>both</b> · <span style='color:#9a9bb5'>neither</span>. Read right to left: which intent feeds the failures."))
+    for sub in g.index[:k]:
+        r = g.loc[sub]
+        h = max(320, 60 + 34 * x[x.sub_category_norm.eq(sub)].user_intent.nunique())
+        s.add(grid(card(f"{sub} · {int(r['any'])} of {int(r.n)} with a failure ({r['any'] / r.n:.0%})",
+                        fig_html(_sankey_sub(x, sub), h), ic="git-branch")))
+    return s
+
+
+def anatomy_section(d) -> list:
     x = _base(d)
     share = (x.bad & x.human_takeover).sum() / x.bad.sum()
     s = Section("ins-anatomy", "What 'bad outcome' really measures", icon="scale", lede=(
         f"Bad outcome is essentially takeover: {share:.0%} of bad conversations had a takeover. Reopen and thumbs down "
         "are nearly independent of takeover, so they capture a <b>different failure</b>. Slack incident excluded."))
     s.add(grid(card("What each field measures & chosen to focus", _fields_table(x),
-                    "<b>Decision:</b> continue with two separate lenses, <b>takeover</b> (the agent can't do it, so the fix is an "
-                    "integration or automation, or accepting the handoff as by design) and <b>reopen</b> (the agent thinks "
-                    "it's done when it isn't, so the fix is to correct the knowledge or the flow). They are not merged with "
-                    "OR, because takeover would swamp reopen (342 vs 75). Thumbs down is dropped as too sparse; negative "
-                    "sentiment is dropped as unrelated to outcomes.", ic="list-ordered")))
-    html, g = focus_table(x)
-    top = g.index[:3].tolist()
+                    "<b>Decision:</b> track <b>takeover</b> (the agent can't do it, so the fix is an integration or "
+                    "automation, or accepting the handoff as by design) and <b>reopen</b> (the agent thinks it's done when "
+                    "it isn't, so the fix is to correct the knowledge or the flow) as separate columns, and rank by "
+                    "<b>any (OR)</b> count, i.e. how many conversations had at least one failure. Thumbs down is dropped as "
+                    "too sparse; negative sentiment is dropped as unrelated to outcomes.", ic="list-ordered")))
+    html, g, xx = focus_table(x)
     s.add(grid(card("Sub-categories by takeover and reopen", html,
-                    "Cells show count · rate; heat = count (violet = takeover, red = reopen). <b>Combined score</b> = "
-                    "average of the sub-category's share of all takeovers and its share of all reopens, so both lenses "
-                    "weigh equally despite takeover being 4× more common. "
-                    f"Top 3: <b>{', '.join(top)}</b>. Complaints excluded (venting).", ic="flame")))
-    return s
+                    "Ranked by <b>any (OR) count</b>: how many conversations had a takeover, a reopen, or both. That "
+                    "measures how recurring the problem is. Click a column header to re-sort. Heat = count. "
+                    "<b>both</b> marks 'the agent did the wrong thing and a human corrected it'. "
+                    f"Top 5: <b>{', '.join(g.index[:5])}</b>. Complaints and the Slack incident are excluded.",
+                    ic="flame")))
+    return [s, sankeys_section(xx, g)]
 
 
 def build():
@@ -247,4 +303,4 @@ def build():
                     "takeover because they need approval or an IT action, so they look like integration candidates rather "
                     "than knowledge gaps. <i>password_reset</i> is the most frequent and handled well (26%). These are "
                     "candidates for the drill-down, not conclusions.", ic="crosshair")))
-    return [s, anatomy_section(d)]
+    return [s, *anatomy_section(d)]

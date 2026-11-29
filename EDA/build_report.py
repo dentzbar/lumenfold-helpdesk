@@ -54,6 +54,16 @@ function openTab(t, sub) {
 document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => openTab(b.dataset.t));
 document.querySelectorAll('.subbtn').forEach(b => b.onclick = () => openTab(b.dataset.t, b.dataset.s));
 const [h0, h1] = location.hash.slice(1).split('/'); if (h0) openTab(h0, h1);
+document.querySelectorAll('table.sortable').forEach(tb => tb.querySelectorAll('th').forEach((th, i) => {
+  th.onclick = () => {
+    const body = tb.tBodies[0], rows = [...body.rows];
+    const asc = th.dataset.dir !== 'asc'; tb.querySelectorAll('th').forEach(h => { delete h.dataset.dir; });
+    th.dataset.dir = asc ? 'asc' : 'desc';
+    const val = r => { const c = r.cells[i], v = c.dataset.v ?? c.textContent; const n = parseFloat(v); return isNaN(n) ? v : n; };
+    rows.sort((a, b) => { const x = val(a), y = val(b); const o = x > y ? 1 : x < y ? -1 : 0; return asc ? o : -o; });
+    rows.forEach(r => body.appendChild(r));
+  };
+}));
 """
 
 

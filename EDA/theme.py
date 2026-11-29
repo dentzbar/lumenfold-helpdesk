@@ -137,5 +137,9 @@ section {{ scroll-margin-top:110px; }}
 .badge.drop {{ background:#ff5f5722; color:#c0352e; }}
 .badge.keep {{ background:var(--primary); color:#fff; }}
 table.heat td {{ vertical-align:middle; }}
+table.sortable th {{ cursor:pointer; user-select:none; }}
+table.sortable th:hover {{ color:var(--primary); }}
+table.sortable th[data-dir="asc"]::after {{ content:" ▲"; color:var(--primary); }}
+table.sortable th[data-dir="desc"]::after {{ content:" ▼"; color:var(--primary); }}
 footer {{ text-align:center; color:var(--slate); font-size:12px; padding:24px 16px; }}
 """
