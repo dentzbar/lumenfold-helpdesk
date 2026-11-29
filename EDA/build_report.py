@@ -20,12 +20,12 @@ import s03_normalization  # noqa: E402
 # (tab id, label, Lucide icon, sub-tabs). Each sub-tab = (sub id, label, icon, section modules).
 # Each module's build() returns a Section or a list of Sections.
 TABS = [
-    ("eda", "EDA", "chart-column", [
-        ("raw", "Raw data", "table", [s01_distributions]),
-    ]),
     ("processing", "Data Processing", "shield-check", [
         ("bias", "Integrity & bias", "scale", [s00_data_integrity, s02_version_bias]),
         ("norm", "Normalization", "wand-sparkles", [s03_normalization]),
+    ]),
+    ("eda", "EDA", "chart-column", [
+        ("raw", "Raw data", "table", [s01_distributions]),
     ]),
 ]
 
