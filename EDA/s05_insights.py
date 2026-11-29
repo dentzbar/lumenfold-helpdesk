@@ -310,7 +310,13 @@ def _sankey_sub(x: pd.DataFrame, sub: str) -> go.Figure:
         node=dict(label=labels, color=ncol, pad=12, thickness=12, line=dict(width=0)),
         link=dict(source=src, target=tgt, value=val, color=colr,
                   hovertemplate="%{source.label} → %{target.label}: %{value}<extra></extra>")))
-    fig.update_layout(font=dict(size=11), margin=dict(l=10, r=10, t=10, b=10))
+    heads = ["sub-category", "ticket type", "user intent", "outcome"]
+    k = len(heads) - 1
+    ann = [dict(x=i / k, y=1.0, xref="paper", yref="paper", yanchor="bottom", showarrow=False,
+                xanchor="left" if i == 0 else "right" if i == k else "center",
+                text=f"<b>{h.upper()}</b>", font=dict(size=10, color="#66688f"))
+           for i, h in enumerate(heads)]
+    fig.update_layout(font=dict(size=11), margin=dict(l=10, r=10, t=34, b=10), annotations=ann)
     return fig
 
 
