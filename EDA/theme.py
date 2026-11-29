@@ -30,7 +30,10 @@ OUTCOME = {
     "unknown": LAVENDER,
 }
 
-FONT = "Poppins, 'Helvetica Neue', Arial, sans-serif"
+# Enrichment-version split, used on every distribution plot.
+VERSION = {"1.1.0": NAVY, "2.0.0": PRIMARY}
+
+FONT ="Poppins, 'Helvetica Neue', Arial, sans-serif"
 
 pio.templates["harmony"] = go.layout.Template(
     layout=dict(
@@ -39,10 +42,10 @@ pio.templates["harmony"] = go.layout.Template(
         paper_bgcolor="rgba(0,0,0,0)",
         plot_bgcolor="rgba(0,0,0,0)",
         title=dict(font=dict(size=16, color=NAVY), x=0, xanchor="left"),
-        xaxis=dict(gridcolor="#e7e6fd", linecolor=MUTED_2, zeroline=False),
-        yaxis=dict(gridcolor="#e7e6fd", linecolor=MUTED_2, zeroline=False),
-        legend=dict(orientation="h", y=-0.18, x=0),
-        margin=dict(l=10, r=10, t=50, b=10),
+        xaxis=dict(gridcolor="#e7e6fd", linecolor=MUTED_2, zeroline=False, automargin=True),
+        yaxis=dict(gridcolor="#e7e6fd", linecolor=MUTED_2, zeroline=False, automargin=True),
+        legend=dict(orientation="h", y=1.02, yanchor="bottom", x=0, traceorder="normal"),
+        margin=dict(l=40, r=24, t=30, b=30),
         hoverlabel=dict(bgcolor=NAVY, font=dict(color="#fff", family=FONT)),
     )
 )
@@ -82,5 +85,15 @@ section > .lede {{ color:var(--slate); margin:0 0 18px; max-width:820px; }}
 table.t {{ border-collapse:collapse; width:100%; font-size:13px; }}
 table.t th {{ text-align:left; background:var(--muted); padding:8px 10px; font-weight:600; }}
 table.t td {{ padding:7px 10px; border-bottom:1px solid #eeeefa; vertical-align:top; }}
+.tabs {{ background:var(--navy); position:sticky; top:0; z-index:6; }}
+.tabs .wrap {{ max-width:1180px; margin:0 auto; padding:0 16px; display:flex; gap:4px; overflow-x:auto; }}
+.tabs button {{ font:inherit; font-size:14px; font-weight:500; color:#c7c5ff; background:none; border:0; padding:12px 16px; cursor:pointer; border-bottom:3px solid transparent; white-space:nowrap; }}
+.tabs button.on {{ color:#fff; border-bottom-color:var(--lime); }}
+nav {{ top:46px; }}
+.tab {{ display:none; }} .tab.on {{ display:block; }}
+.stats {{ display:flex; flex-wrap:wrap; gap:6px; margin:6px 0 8px; font-size:12px; color:var(--slate); }}
+.stats span {{ background:var(--muted); border-radius:999px; padding:3px 10px; }}
+.stats b {{ color:var(--navy); font-weight:600; }}
+code.col {{ font-size:11px; font-weight:400; color:var(--slate); background:var(--muted); padding:2px 6px; border-radius:6px; margin-left:4px; }}
 footer {{ text-align:center; color:var(--slate); font-size:12px; padding:24px 16px; }}
 """
