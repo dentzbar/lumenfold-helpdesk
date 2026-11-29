@@ -114,10 +114,12 @@ nav a:hover .ic {{ color:#fff; }}
 .brand .by {{ font-size:12px; color:#c7c5ff; border-left:1px solid #3a3d52; padding-left:14px; letter-spacing:.04em; }}
 .sub {{ display:none; }} .sub.on {{ display:block; }}
 nav .wrap {{ align-items:center; }}
-.seg {{ display:inline-flex; background:var(--navy); border-radius:999px; padding:3px; gap:2px; flex:none; }}
-.subbtn {{ font:inherit; font-size:13px; font-weight:500; border:0; background:none; color:#c7c5ff; padding:5px 12px; border-radius:999px; cursor:pointer; display:inline-flex; align-items:center; gap:6px; white-space:nowrap; }}
-.subbtn .ic {{ color:inherit; width:14px; height:14px; }}
-.subbtn.on {{ background:var(--lime); color:var(--navy); }}
+.seg {{ display:flex; gap:4px; flex:none; align-self:stretch; }}
+.subbtn {{ font:inherit; font-size:14px; font-weight:500; border:0; background:none; color:var(--slate); padding:12px 14px 9px; margin-bottom:-1px; cursor:pointer; display:inline-flex; align-items:center; gap:8px; white-space:nowrap; border-bottom:3px solid transparent; transition:color .15s, border-color .15s; }}
+.subbtn .ic {{ color:inherit; width:16px; height:16px; }}
+.subbtn:hover {{ color:var(--navy); border-bottom-color:var(--muted2); }}
+.subbtn.on {{ color:var(--primary); font-weight:600; border-bottom-color:var(--primary); }}
+.sub nav .wrap {{ padding-top:0; padding-bottom:0; }}
 .sep {{ width:1px; height:22px; background:var(--muted2); flex:none; margin:0 4px; }}
 .toc {{ background:#fff; border-radius:16px; padding:18px 22px; margin-top:24px; border-left:4px solid var(--lime); }}
 .toc-h {{ display:flex; align-items:center; gap:8px; font-weight:600; font-size:13px; text-transform:uppercase; letter-spacing:.06em; color:var(--slate); margin-bottom:8px; }}
