@@ -16,8 +16,10 @@ Add a step: create `sNN_<name>.py` with `build() -> Section | list[Section]`, th
 - [x] **s03 Normalise v1 → v2** (Data Processing › Normalization):
   - [x] entities: extracted vs mentioned in the transcript over time. 11 extraction changes, 6 inferred, 1 real (Slack incident), 12 stable. Don't compare raw entities across periods.
   - [x] category/sub_category crosswalk in `normalize.py`: 309 1:1 renames, 122 split by intent, 36 v2 "Express frustration" rows fixed to complaint. 1:1 intent agreement 100%; no version bias left without the incident (p ≈ 0.6).
-  - [ ] shifts caused by the incident (user_intent, edge_cases, required_information, subdesk): flag the incident rather than normalise.
-  - [ ] rephrased free text (user_request, symptom, solution_steps): compare by meaning (embeddings) if needed.
+  - [x] shift columns: no mapping needed. edge_cases and required_information are 100% determined by intent; subdesk is 100% determined by sub_category_norm; user_intent shows no version difference within any sub-category (incident excluded).
+  - [x] `is_incident` (vendor text in 65, intent + date window in 5; matches the intent label 70/70). Burst scan: no other outage.
+  - [x] derived from free text: `resolver` (from resolution_insights; adds detail within resolution) and `act_*` tags plus `action_primary` (from solution_steps). Both match across versions without the incident (p 0.50 / 0.11). outcome_class dropped because it duplicates resolution.
+  - [ ] office or platform tags from the transcript: deferred until a finding needs them.
 - [ ] **s04 Overview:** volume over time, channel, office, department; outcomes from ticket facts (takeover, reopen, ticket created).
 - [ ] **s05 Label trust:** LLM `resolution` vs ticket facts; `sentiment` vs feedback; differences by version; hand-check about 30 transcripts.
 - [ ] **s06 Unified topics:** map v1.1.0 and v2.0.0 categories to one taxonomy; cluster by request, symptom and entities; check stability across versions and with a random spot-check.

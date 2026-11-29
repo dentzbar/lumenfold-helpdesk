@@ -240,10 +240,125 @@ def _retest(d) -> str:
     return table(pd.DataFrame(rows))
 
 
+# ======================================================================== derived fields
+def _det(d, src, tgt) -> float:
+    """Share of rows where tgt equals the most common tgt for that src value (1.0 = fully predictable)."""
+    m = d.groupby(src)[tgt].agg(lambda x: x.mode().iat[0])
+    return float((d[tgt] == d[src].map(m)).mean())
+
+
+def _parity(d, col) -> str:
+    from scipy import stats
+
+    def one(x):
+        xt = pd.crosstab(x[col], x[V])
+        chi, p, _, _ = stats.chi2_contingency(xt)
+        return np.sqrt(chi / xt.values.sum() / (min(xt.shape) - 1)), p
+    v_a, p_a = one(d)
+    v_b, p_b = one(d[~d.is_incident])
+    fmt = lambda p: f"{p:.0e}" if p < 0.001 else f"{p:.2f}"
+    return (f"v1 vs v2: V {v_a:.2f} (p {fmt(p_a)}) on all rows; <b>V {v_b:.2f} (p {fmt(p_b)}) without the incident</b>, "
+            f"since the incident is v2-only")
+
+
+def _burst_scan(d) -> pd.DataFrame:
+    from scipy import stats
+    day = d.created_at.dt.normalize()
+    days = pd.date_range(day.min(), day.max())
+    rows = []
+    for it, g in d.groupby("user_intent"):
+        w = g.groupby(day[g.index]).size().reindex(days, fill_value=0).rolling(5).sum()
+        lam = len(g) * 5 / len(days)
+        rows.append(dict(user_intent=it, n=len(g), max_in_5_days=int(w.max()), expected=round(lam, 1),
+                         p=stats.poisson.sf(w.max() - 1, lam), window_end=w.idxmax().strftime("%b %d")))
+    r = pd.DataFrame(rows).sort_values("p").head(6)
+    r["p"] = r.p.map(lambda x: f"{x:.0e}")
+    return r
+
+
+def derived_section(d) -> Section:
+    s = Section("norm-derived", "Derived fields: is_incident, resolver, action tags", icon="tag", lede=(
+        "The shifted columns need no mapping (edge_cases and required_information are 100% determined by "
+        "<code>user_intent</code>; subdesk is 100% determined by <code>sub_category_norm</code>; within each "
+        "sub-category, <code>user_intent</code> shows no version difference). The rephrased free text stays as is. "
+        "Instead, three structured fields are derived from it, but only where no existing field already carries "
+        "the information."))
+
+    # --- existing-field check
+    coarse = d.resolution_insights.replace("", np.nan).dropna()
+    chk = pd.DataFrame([
+        dict(candidate="outcome_class (from resolution_insights)", closest_existing="resolution",
+             overlap=f"insights → resolution predictable {_det(d.loc[coarse.index], 'resolution_insights', 'resolution'):.0%}",
+             verdict="redundant: dropped"),
+        dict(candidate="resolver (from resolution_insights)", closest_existing="resolution",
+             overlap=f"resolution → resolver predictable {_det(d, 'resolution', 'resolver'):.0%}",
+             verdict="adds detail: kept"),
+        dict(candidate="is_incident", closest_existing="ticket_type = incident",
+             overlap=f"ticket_type=incident covers {(d.ticket_type == 'incident').sum()} rows, "
+                     f"only {d.loc[d.ticket_type == 'incident', 'is_incident'].mean():.0%} are the outage",
+             verdict="new: kept"),
+        dict(candidate="action tags (from solution_steps)", closest_existing="resolution_reasoning",
+             overlap=f"reasoning → action_primary predictable {_det(d, 'resolution_reasoning', 'action_primary'):.0%}",
+             verdict="adds detail: kept"),
+    ])
+    s.add(grid(card("Do we already have these fields?", table(chk),
+                    "<b>Predictable</b> = share of rows where the candidate equals the most common value given the existing "
+                    "field. 100% means the existing field already holds it.", ic="search")))
+
+    # --- is_incident
+    ev = d.incident_evidence.value_counts().rename_axis("evidence").reset_index(name="n")
+    agree = pd.crosstab(d.is_incident, d.user_intent.eq(N.INCIDENT_INTENT)).values
+    s.add(grid(
+        card("is_incident: definition and evidence", table(ev),
+             "<b>vendor text</b>: resolution_insights or solution_steps say 'vendor incident' (65). "
+             "<b>intent + window</b>: incident intent inside the vendor-evidence dates but with empty enrichment text "
+             f"(5). Agreement with the intent label: {agree[1, 1]}/{agree[1, 1] + agree[0, 1]} incident chats, "
+             f"0 false positives.", ic="flame"),
+        card("Any other outage? Burst scan per intent", table(_burst_scan(d)),
+             "Most conversations for one intent in any 5-day window, against a Poisson expectation. Only the Slack "
+             "incident is an outage (p ≈ 1e-61). The next ones (p ≥ 1e-5) fall in the busiest week, late August, "
+             "and have no vendor evidence, so they are not flagged.", ic="activity")))
+
+    # --- resolver
+    xt = pd.crosstab(d.resolver, d.resolution).reset_index().rename_axis(columns=None)
+    s.add(grid(card("resolver × resolution", table(xt),
+                    f"Nested inside <code>resolution</code>: IT appears only under <i>escalated</i>. "
+                    f"<i>resolved_by_harmony</i> splits into agent workflow / agent (unspecified) / employee guided. "
+                    f"That split separates integration fixes from knowledge fixes later. {_parity(d, 'resolver')}.",
+                    ic="user-check")))
+
+    # --- action tags
+    tags = [c for c in N.ACTION_ORDER if c != "act_vendor"]
+    share = d[~d.is_incident].groupby(V)[tags].mean().T
+    fig = go.Figure([go.Bar(y=[t.replace("act_", "") for t in share.index], x=share[v], orientation="h",
+                            name=f"v{v}", marker_color=VERSION[v],
+                            hovertemplate="%{y}: %{x:.0%}<extra>v" + v + "</extra>") for v in (V1, V2)])
+    fig.update_layout(barmode="group", xaxis_tickformat=".0%")
+    fig.update_yaxes(autorange="reversed")
+    ap = pd.crosstab(d.action_primary, d.resolution).reset_index().rename_axis(columns=None)
+    s.add(grid(
+        card("Action tags: share of conversations, by version", fig_html(fig, 360),
+             "Multi-label keyword tags on solution_steps, incident excluded (act_vendor appears only in the incident). "
+             "Rates match across versions within about 2 pp after reweighting v2 to v1's sub-category mix, and no "
+             f"sub-category shows a significant version difference. action_primary {_parity(d, 'action_primary')}.",
+             ic="list-ordered"),
+        card("action_primary × resolution", table(ap),
+             "Primary tag by priority: vendor &gt; escalate &gt; automation &gt; approval &gt; guidance &gt; verify &gt; collect. "
+             f"Mostly as expected, but escalate + <i>resolved_by_harmony</i> "
+             f"({int(((d.action_primary == 'escalate') & (d.resolution == 'resolved_by_harmony')).sum())}) and "
+             f"guidance + <i>unresolved</i> "
+             f"({int(((d.action_primary == 'guidance') & (d.resolution == 'unresolved')).sum())}) "
+             "are candidates for the label-trust check (s05).", ic="clipboard-list")))
+    s.add(flag("<b>Added to <code>normalize.apply()</code>:</b> <code>is_incident</code>, <code>incident_evidence</code>, "
+               "<code>resolver</code>, <code>act_*</code> (7 tags), <code>action_primary</code>. Not added: outcome_class "
+               "(it duplicates resolution) and office or platform tags (deferred until a finding needs them)."))
+    return s
+
+
 def build():
     d = N.apply(load())
     intro = Section("norm", "Overview", icon="wand-sparkles", lede=(
         "Each non-ok verdict from the bias check, handled one at a time. "
         "Order: <b>entities</b> (label change, no mapping possible) → <b>category / sub_category</b> (label change, "
-        "crosswalk). Rephrased free text and the incident-driven shifts come next."))
-    return [intro, entities_section(d), taxonomy_section(d)]
+        "crosswalk) → <b>rephrased / shift</b> (no mapping; derived fields instead)."))
+    return [intro, entities_section(d), taxonomy_section(d), derived_section(d)]
