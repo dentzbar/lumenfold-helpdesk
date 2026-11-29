@@ -19,6 +19,7 @@ import s03_normalization  # noqa: E402
 import s04_silver  # noqa: E402
 import s05_insights  # noqa: E402
 import s06_focus_vpn  # noqa: E402
+import s07_focus_appaccess  # noqa: E402
 from common import write_normalized  # noqa: E402
 
 # (tab id, label, Lucide icon, sub-tabs). Each sub-tab = (sub id, label, icon, section modules).
@@ -35,6 +36,7 @@ TABS = [
     ]),
     ("focus", "Focused analysis", "target", [
         ("vpn", "1 · VPN", "network", [s06_focus_vpn]),
+        ("appaccess", "2 · Application access", "user-check", [s07_focus_appaccess]),
     ]),
 ]
 
