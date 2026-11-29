@@ -199,6 +199,30 @@ def _outcome4(x: pd.DataFrame) -> pd.Series:
                      index=x.index)
 
 
+CONC = 0.30  # peak-week share above this = concentrated in time
+
+
+def _spark(counts: np.ndarray, rgb: str, w: int = 104, h: int = 26) -> str:
+    """Inline SVG weekly bar sparkline, scaled to the row's own max."""
+    n, mx = len(counts), max(counts.max(), 1)
+    bw = w / n
+    bars = "".join(
+        f"<rect x='{i * bw + 0.5:.1f}' y='{h - max(1.5, c / mx * h):.1f}' width='{bw - 1.5:.1f}' "
+        f"height='{max(1.5, c / mx * h):.1f}' rx='1' fill='rgb({rgb})' fill-opacity='{0.35 if c < mx else 1}'/>"
+        for i, c in enumerate(counts))
+    return f"<svg width='{w}' height='{h}' style='vertical-align:middle'>{bars}</svg>"
+
+
+def _time_cell(f: pd.DataFrame, weeks: pd.PeriodIndex, rgb: str) -> tuple:
+    c = f.created_at.dt.to_period("W").value_counts().reindex(weeks, fill_value=0).to_numpy()
+    peak = c.max() / max(c.sum(), 1)
+    badge = '<span class="badge drop" style="margin:0 0 0 6px">concentrated</span>' if peak > CONC else ""
+    html = (f"<td data-v='{peak:.4f}' style='white-space:nowrap'>{_spark(c, rgb)}"
+            f"<span style='font-size:12px;margin-left:8px'><b>{peak:.0%}</b> peak wk · {(c > 0).sum()}/{len(c)} wks</span>"
+            f"{badge}</td>")
+    return html, peak
+
+
 def focus_table(x: pd.DataFrame) -> tuple:
     """Per sub-category: takeover, reopen, both, any (OR). Heat by count; default sort = any count."""
     x = x[x.sub_category_norm.ne("complaint")].copy()
@@ -210,19 +234,23 @@ def focus_table(x: pd.DataFrame) -> tuple:
     g = g.sort_values(["any", "n"], ascending=False)
     cols = [("tk", "takeover", TK_RGB, "user-check"), ("ro", "reopened 7d", RO_RGB, "rotate-ccw"),
             ("any", "any (OR)", ANY_RGB, "triangle-alert")]
+    weeks = pd.period_range(x.created_at.min(), x.created_at.max(), freq="W")
     rows = ""
     for i, (sub, r) in enumerate(g.iterrows(), 1):
+        tcell, g.loc[sub, "peak_week"] = _time_cell(x[(x.sub_category_norm == sub) & x["any"]], weeks, ANY_RGB)
         cells = "".join(
             f"<td data-v='{r[c]}' style='{_heat(r[c], g[c].max(), rgb)}'><b>{int(r[c])}</b> · {r[c] / r.n:.0%}</td>"
             for c, _, rgb, _ic in cols)
         rows += (f"<tr><td data-v='{i}'>{i}</td><td data-v='{sub}'><b>{sub}</b><br>"
                  f"<span style='font-size:11px;color:#66688f'>{r.category}</span></td>"
-                 f"<td data-v='{r.n}'>{int(r.n)}</td>{cells}</tr>")
+                 f"<td data-v='{r.n}'>{int(r.n)}</td>{cells}{tcell}</tr>")
     head = "".join(f"<th class='sort'><span style='display:inline-flex;align-items:center;gap:6px;color:rgb({rgb})'>"
                    f"{icon(ic)}{lab}</span><br><span style='font-weight:400'>count · rate</span></th>"
                    for _, lab, rgb, ic in cols)
     html = ('<table class="t heat sortable"><thead><tr><th class="sort">#</th><th class="sort">sub-category</th>'
-            f'<th class="sort">n</th>{head}</tr></thead><tbody>{rows}</tbody></table>')
+            f'<th class="sort">n</th>{head}<th class="sort"><span style="display:inline-flex;align-items:center;gap:6px">'
+            f'{icon("calendar")}failures over time</span><br><span style="font-weight:400">weekly · peak-week share</span>'
+            f'</th></tr></thead><tbody>{rows}</tbody></table>')
     return html, g, x
 
 
@@ -288,7 +316,13 @@ def anatomy_section(d) -> list:
     s.add(grid(card("Sub-categories by takeover and reopen", html,
                     "Ranked by <b>any (OR) count</b>: how many conversations had a takeover, a reopen, or both. That "
                     "measures how recurring the problem is. Click a column header to re-sort. Heat = count: violet = takeover, amber = reopen, navy = any. "
-                    f"Top 5: <b>{', '.join(g.index[:5])}</b>. Complaints and the Slack incident are excluded.",
+                    f"Top 5: <b>{', '.join(g.index[:5])}</b>. Complaints and the Slack incident are excluded. "
+                    "<b>Failures over time</b>: weekly failures across the 13 weeks (darkest bar = peak week) and the "
+                    f"peak week's share of all failures; over {CONC:.0%} gets a <b>concentrated</b> badge (a one-off "
+                    "event, not a recurring issue). "
+                    + (f"Concentrated: <b>{', '.join(g.index[g.peak_week > CONC])}</b>."
+                       if (g.peak_week > CONC).any() else
+                       "No sub-category is concentrated: every one recurs across the timeline."),
                     ic="flame")))
     return [s, sankeys_section(xx, g)]
 
