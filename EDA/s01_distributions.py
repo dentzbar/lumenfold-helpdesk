@@ -5,6 +5,7 @@ import pandas as pd
 import plotly.graph_objects as go
 
 from common import Section, card, fig_html, grid, load
+from icons import COLUMN
 from theme import VERSION
 
 V = "enrichment_version"
@@ -71,6 +72,11 @@ COLS = {
     "Transcript": {
         "conversation_content": ("Transcript messages by author", "transcript"),
     },
+}
+
+GROUP_ICON = {
+    "Identifiers & timing": "clock", "What was asked": "inbox", "How it went": "activity",
+    "Ticket facts": "ticket", "Feedback": "thumbs-up", "Employee": "users", "Transcript": "messages-square",
 }
 
 ORDER = {
@@ -243,11 +249,11 @@ def build():
     for i, (group, cols) in enumerate(COLS.items()):
         lede = (f"Raw distribution of every column, {len(d):,} deduplicated conversations. "
                 f"Colour = enrichment version: {legend}. Hover a bar for the share within its version.") if i == 0 else ""
-        s = Section(f"dist-{i}", group, lede)
+        s = Section(f"dist-{i}", group, lede, icon=GROUP_ICON[group])
         cards = []
         for c, (title, kind) in cols.items():
             st, plot = R[kind](d, c)
-            cards.append(card(f'{title} <code class="col">{c}</code>', st + plot))
+            cards.append(card(f'{title} <code class="col">{c}</code>', st + plot, ic=COLUMN.get(c, "sparkles")))
         s.add(grid(*cards))
         out.append(s)
     return out

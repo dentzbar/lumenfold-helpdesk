@@ -36,7 +36,7 @@ def build() -> Section:
     varying = [c for c in raw.columns
                if dup.groupby("conversation_id")[c].apply(lambda s: s.astype(str).nunique() > 1).any()]
 
-    s = Section("integrity", "0 · Data integrity",
+    s = Section("integrity", "Data integrity", icon="shield-check", lede=
                 "Before any analysis: are the two files the same, are rows unique, and is the enrichment consistent over time?")
     s.add(kpis([("rows", f"{len(raw):,}"), ("unique conversations", f"{raw.conversation_id.nunique():,}"),
                 ("duplicate rows", n_dup), ("enrichment versions", raw.enrichment_version.nunique())]))
@@ -47,12 +47,12 @@ def build() -> Section:
         f"<p>Rows {p['rows'][0]} vs {p['rows'][1]} · same columns: {p['cols']} · same order: {p['order']} · "
         f"columns with value differences after normalising types: <b>{p['diff_cols'] or 'none'}</b></p>",
         "<b>Identical content.</b> We use the JSONL because <code>entities</code> and the transcript arrive parsed."
-        if parity_ok else "<b>Files differ.</b> Check before proceeding.",
+        if parity_ok else "<b>Files differ.</b> Check before proceeding.", ic="files",
     ), card(
         "Duplicate conversation_ids",
         f"<p>{n_dup} conversations appear twice. Within a pair, only <b>{', '.join(varying)}</b> differ.</p>",
         "These are re-enrichments of the same conversation, not repeat contacts. "
-        "<b>Kept the latest evaluation</b> so counts are not inflated.",
+        "<b>Kept the latest evaluation</b> so counts are not inflated.", ic="copy",
     )))
 
     xt = pd.crosstab(raw.category, raw.enrichment_version).reset_index()
@@ -63,7 +63,7 @@ def build() -> Section:
     s.add(flag(f"<b>Taxonomy break on {cut:%Y-%m-%d}.</b> Enrichment v1.1.0 (Claude 3.5 Haiku) and v2.0.0 "
                "(Claude Sonnet 4.5) use different category labels with almost no overlap. Any trend by "
                "<code>category</code> across that date is an artefact. Map both to a common taxonomy before comparing."))
-    s.add(grid(card("Volume by version", fig_html(fig)),
+    s.add(grid(card("Volume by version", fig_html(fig), ic="chart-column"),
                card("Category × enrichment version", table(xt),
-                    "Same underlying topics, renamed (e.g. <i>Account &amp; Login</i> → <i>Identity &amp; Authentication</i>).")))
+                    "Same underlying topics, renamed (e.g. <i>Account &amp; Login</i> → <i>Identity &amp; Authentication</i>).", ic="git-branch")))
     return s

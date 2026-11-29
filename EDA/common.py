@@ -27,6 +27,7 @@ class Section:
     title: str
     lede: str = ""
     blocks: List[str] = field(default_factory=list)
+    icon: str = "sparkles"  # Lucide icon name
 
     def add(self, html: str) -> "Section":
         self.blocks.append(html)
@@ -38,9 +39,10 @@ def fig_html(fig: go.Figure, height: int = 380) -> str:
     return fig.to_html(full_html=False, include_plotlyjs=False, config={"displayModeBar": False, "responsive": True})
 
 
-def card(title: str, body: str, note: str = "") -> str:
+def card(title: str, body: str, note: str = "", ic: str = "sparkles") -> str:
+    from icons import icon
     n = f'<p class="note">{note}</p>' if note else ""
-    return f'<div class="card"><h3>{title}</h3>{body}{n}</div>'
+    return f'<div class="card"><h3>{icon(ic)}<span>{title}</span></h3>{body}{n}</div>'
 
 
 def grid(*cards: str) -> str:

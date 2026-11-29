@@ -95,5 +95,19 @@ nav {{ top:46px; }}
 .stats span {{ background:var(--muted); border-radius:999px; padding:3px 10px; }}
 .stats b {{ color:var(--navy); font-weight:600; }}
 code.col {{ font-size:11px; font-weight:400; color:var(--slate); background:var(--muted); padding:2px 6px; border-radius:6px; margin-left:4px; }}
+.ic {{ width:18px; height:18px; flex:none; color:var(--primary); vertical-align:-3px; }}
+.card h3 {{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; }}
+.card h3 .ic {{ width:30px; height:30px; padding:6px; border-radius:9px; background:var(--muted); }}
+section > h2 {{ display:flex; align-items:center; gap:10px; }}
+.ic-h2 {{ width:36px; height:36px; padding:7px; border-radius:11px; background:var(--primary); color:#fff; }}
+.tabs button {{ display:inline-flex; align-items:center; gap:8px; }}
+.tabs button .ic {{ color:inherit; width:16px; height:16px; }}
+.tabs button.on .ic {{ color:var(--lime); }}
+nav a {{ display:inline-flex; align-items:center; gap:6px; }}
+nav a .ic {{ width:14px; height:14px; }}
+nav a:hover .ic {{ color:#fff; }}
+.brand {{ display:flex; align-items:center; gap:14px; margin-bottom:22px; color:#fff; }}
+.brand .logo {{ height:28px; width:auto; }}
+.brand .by {{ font-size:12px; color:#c7c5ff; border-left:1px solid #3a3d52; padding-left:14px; letter-spacing:.04em; }}
 footer {{ text-align:center; color:var(--slate); font-size:12px; padding:24px 16px; }}
 """
