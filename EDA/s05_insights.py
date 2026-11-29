@@ -202,7 +202,14 @@ def anatomy_section(d) -> Section:
         f"Bad outcome is essentially takeover: {k['share']:.0%} of bad conversations had a takeover. Reopen and "
         "thumbs down are nearly independent of takeover, so they capture a <b>different failure</b>. "
         "Slack incident excluded."))
-    s.add(grid(card("What each field measures", table(t1),
+    t1b = t1.copy()
+    for col in [c for c in t1b if c.startswith("corr.")]:
+        i = t1b[col].astype(float).idxmax()
+        t1b.loc[i, col] = f"§{t1b.loc[i, col]}§"
+    t1_html = table(t1b)
+    while "§" in t1_html:
+        t1_html = t1_html.replace("§", "<b>", 1).replace("§", "</b>", 1)
+    s.add(grid(card("What each field measures", t1_html,
                     "Two failure modes: <b>the agent can't do it</b> (takeover) and <b>the agent thinks it's done when "
                     "it isn't</b> (reopen). A single composite hides the second.", ic="list-ordered")))
     s.add(grid(card("Ways to pick the top 3", table(t2),
