@@ -14,11 +14,12 @@ import theme  # noqa: E402  (registers Plotly template)
 from icons import favicon, icon, logo  # noqa: E402
 import s00_data_integrity  # noqa: E402
 import s01_distributions  # noqa: E402
+import s02_version_bias  # noqa: E402
 
 # (tab id, tab label, Lucide icon, section modules). Each module's build() returns a Section or a list of Sections.
 TABS = [
     ("eda", "EDA · Distributions", "chart-column", [s01_distributions]),
-    ("checks", "Data checks", "shield-check", [s00_data_integrity]),
+    ("checks", "Data checks", "shield-check", [s00_data_integrity, s02_version_bias]),
 ]
 
 OUT = Path(__file__).parent / "output" / "eda_report.html"
@@ -28,8 +29,10 @@ document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
   document.querySelectorAll('.tabs button,.tab').forEach(e => e.classList.remove('on'));
   b.classList.add('on'); document.getElementById(b.dataset.t).classList.add('on');
   document.querySelectorAll('#' + b.dataset.t + ' .js-plotly-plot').forEach(p => Plotly.Plots.resize(p));
-  window.scrollTo(0, 0);
+  window.scrollTo(0, 0); history.replaceState(null, '', '#' + b.dataset.t);
 });
+const h = location.hash.slice(1), b0 = document.querySelector('.tabs button[data-t="' + h + '"]');
+if (b0) b0.click();
 """
 
 

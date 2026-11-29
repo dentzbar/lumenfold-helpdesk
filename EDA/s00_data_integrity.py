@@ -4,6 +4,7 @@ import json
 import pandas as pd
 import plotly.express as px
 
+from theme import VERSION
 from common import DATA, ROOT, Section, card, fig_html, flag, grid, kpis, load_raw, table
 
 
@@ -58,7 +59,7 @@ def build() -> Section:
     xt = pd.crosstab(raw.category, raw.enrichment_version).reset_index()
     weekly = (raw.assign(week=raw.created_at.dt.to_period("W").dt.start_time)
                  .groupby(["week", "enrichment_version"]).size().reset_index(name="n"))
-    fig = px.bar(weekly, x="week", y="n", color="enrichment_version", title="Conversations per week by enrichment version")
+    fig = px.bar(weekly, x="week", y="n", color="enrichment_version", color_discrete_map=VERSION, title="Conversations per week by enrichment version")
     cut = raw.loc[raw.enrichment_version == "2.0.0", "created_at"].min()
     s.add(flag(f"<b>Taxonomy break on {cut:%Y-%m-%d}.</b> Enrichment v1.1.0 (Claude 3.5 Haiku) and v2.0.0 "
                "(Claude Sonnet 4.5) use different category labels with almost no overlap. Any trend by "

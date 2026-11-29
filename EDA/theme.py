@@ -71,7 +71,10 @@ main {{ max-width:1180px; margin:0 auto; padding:24px 16px 80px; }}
 section {{ margin-top:40px; }}
 section > h2 {{ font-size:24px; font-weight:600; margin:0 0 4px; letter-spacing:-.01em; }}
 section > .lede {{ color:var(--slate); margin:0 0 18px; max-width:820px; }}
+.kpis {{ margin-bottom:16px; }}
+.grid + .grid {{ margin-top:16px; }}
 .grid {{ display:grid; gap:16px; grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr)); }}
+.grid > .card:only-child {{ grid-column:1 / -1; }}
 .card {{ background:var(--card); border-radius:16px; padding:20px; box-shadow:0 1px 2px rgba(25,28,40,.06),0 8px 24px rgba(101,96,253,.06); overflow-x:auto; }}
 .card h3 {{ margin:0 0 6px; font-size:16px; font-weight:600; }}
 .note {{ font-size:14px; color:var(--slate); margin:10px 0 0; }}
