@@ -17,6 +17,7 @@ import s01_distributions  # noqa: E402
 import s02_version_bias  # noqa: E402
 import s03_normalization  # noqa: E402
 import s04_silver  # noqa: E402
+import s05_insights  # noqa: E402
 from common import write_normalized  # noqa: E402
 
 # (tab id, label, Lucide icon, sub-tabs). Each sub-tab = (sub id, label, icon, section modules).
@@ -27,6 +28,9 @@ TABS = [
         ("bias", "Integrity & bias", "scale", [s00_data_integrity, s02_version_bias]),
         ("norm", "Normalization", "wand-sparkles", [s03_normalization]),
         ("silver", "Silver", "layers", [s04_silver]),
+    ]),
+    ("insights", "Insights", "lightbulb", [
+        ("freq", "Frequency vs failure", "crosshair", [s05_insights]),
     ]),
 ]
 

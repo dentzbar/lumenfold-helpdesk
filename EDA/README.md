@@ -22,6 +22,8 @@ Add a step: create `sNN_<name>.py` with `build() -> Section | list[Section]`, th
   - [ ] office or platform tags from the transcript: deferred until a finding needs them.
 - [x] **Normalised dataset:** `data/conversations_normalized.jsonl` (1,000 rows, 58 columns), written by `common.write_normalized()` and loaded with `common.load_norm()`.
 - [ ] **Silver** (Data Processing › Silver): focused column set after normalisation. Placeholder only; not populated yet.
+- [x] **s05 Insights › Frequency vs failure:** scatter per `sub_category_norm`. x = volume (log), y = bad-outcome rate from system facts (takeover, reopen within 7 days or thumbs down) with a 95% CI; the Slack incident is split out; a dropdown switches the metric. Candidates: vpn, printing (frequent and failing); mailbox_access, distribution_list (high takeover, likely integration).
+- [ ] **Drill-down:** category → sub_category → intent (Sankey + table) for the top-right candidates.
 - [ ] **s04 Overview:** volume over time, channel, office, department; outcomes from ticket facts (takeover, reopen, ticket created).
 - [ ] **s05 Label trust:** LLM `resolution` vs ticket facts; `sentiment` vs feedback; differences by version; hand-check about 30 transcripts.
 - [ ] **s06 Unified topics:** map v1.1.0 and v2.0.0 categories to one taxonomy; cluster by request, symptom and entities; check stability across versions and with a random spot-check.
