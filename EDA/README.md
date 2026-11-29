@@ -21,7 +21,7 @@ Add a step: create `sNN_<name>.py` with `build() -> Section | list[Section]`, th
   - [x] derived from free text: `resolver` (from resolution_insights; adds detail within resolution) and `act_*` tags plus `action_primary` (from solution_steps). Both match across versions without the incident (p 0.50 / 0.11). outcome_class dropped because it duplicates resolution.
   - [ ] office or platform tags from the transcript: deferred until a finding needs them.
 - [x] **Normalised dataset:** `data/conversations_normalized.jsonl` (1,000 rows, 58 columns), written by `common.write_normalized()` and loaded with `common.load_norm()`.
-- [ ] **Silver** (Data Processing › Silver): focused column set after normalisation. Placeholder only; not populated yet.
+- [x] **Silver** (Data Processing › Silver): distributions of all 58 normalised columns in 9 groups ordered by relevance (outcome → topic → handling → LLM judgments → who/where → time → text → lineage → not relevant). 35 relevant, 23 not relevant, with reasons.
 - [x] **s05 Insights › Frequency vs failure:** scatter per `sub_category_norm`. x = volume (log), y = bad-outcome rate from system facts (takeover, reopen within 7 days or thumbs down) with a 95% CI; the Slack incident is split out; a dropdown switches the metric. Candidates: vpn, printing (frequent and failing); mailbox_access, distribution_list (high takeover, likely integration).
 - [ ] **Drill-down:** category → sub_category → intent (Sankey + table) for the top-right candidates.
 - [ ] **s04 Overview:** volume over time, channel, office, department; outcomes from ticket facts (takeover, reopen, ticket created).

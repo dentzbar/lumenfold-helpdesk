@@ -25,6 +25,9 @@ COLUMN = {
     "employee_tenure_months": "hourglass", "conversation_content": "messages-square",
     "category_norm": "folder", "sub_category_norm": "folder-tree", "resolver": "user-check",
     "action_primary": "list-ordered", "is_incident": "flame", "has_it_operator": "headset",
+    "act_vendor": "building-2", "act_escalate": "triangle-alert", "act_approval": "shield-check",
+    "act_automation": "wand-sparkles", "act_verify": "search", "act_guidance": "lightbulb",
+    "act_collect": "clipboard-list", "map_rule": "route", "incident_evidence": "scale",
 }
 
 
