@@ -133,5 +133,9 @@ nav .wrap {{ align-items:center; }}
 .toc a:hover {{ background:var(--muted); }}
 .toc a .ic {{ width:16px; height:16px; }}
 section {{ scroll-margin-top:110px; }}
+.badge {{ display:inline-block; font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; padding:1px 6px; border-radius:6px; margin-right:8px; vertical-align:1px; }}
+.badge.drop {{ background:#ff5f5722; color:#c0352e; }}
+.badge.keep {{ background:var(--primary); color:#fff; }}
+table.heat td {{ vertical-align:middle; }}
 footer {{ text-align:center; color:var(--slate); font-size:12px; padding:24px 16px; }}
 """
