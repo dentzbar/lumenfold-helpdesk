@@ -11,7 +11,7 @@
 
 ## Repo layout
 - `data/`: `conversations.jsonl` (source of truth) and `conversations.csv`. The brief calls this folder `dataset/`.
-- `EDA/`: analysis scripts. Each `sNN_<name>.py` exposes `build() -> Section`. Register each one in `SECTIONS` in `EDA/build_report.py`.
+- `EDA/`: analysis scripts. Each `sNN_<name>.py` exposes `build() -> Section | list[Section]`. Register each one in `TABS` in `EDA/build_report.py`. The plan and checklist live in [EDA/README.md](EDA/README.md); tick items off as they are done.
 - `EDA/output/eda_report.html`: the **single** self-contained HTML report (Plotly inlined). Rebuild with `.venv/bin/python EDA/build_report.py`.
 - `EDA/theme.py`: Harmony theme (Plotly template and CSS). `EDA/common.py`: loading (`load()` dedupes) and HTML helpers (`card`, `grid`, `kpis`, `flag`, `table`, `fig_html`).
 - Env: `python3 -m venv .venv && .venv/bin/pip install -r requirements.txt` (Python 3.9).
