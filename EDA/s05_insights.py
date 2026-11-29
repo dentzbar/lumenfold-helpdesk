@@ -7,7 +7,7 @@ import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
 
-from common import Section, card, grid, fig_html, load_norm
+from common import Section, card, flag, grid, fig_html, load_norm, table
 from s02_version_bias import _wilson
 from theme import AMBER, LAVENDER, NAVY, PRIMARY, RED, SLATE
 
@@ -139,6 +139,76 @@ def figure(d: pd.DataFrame) -> go.Figure:
     return fig
 
 
+
+# ======================================================================== metric anatomy + focus options
+def _anatomy(d: pd.DataFrame):
+    """Incident excluded. Returns (component table, options table, key numbers)."""
+    x = d[~d.is_incident].copy()
+    x["agent_fail"] = x.resolution.isin(["unresolved", "unknown"])
+    comp = {"human_takeover": "The agent handed off. Partly by design: {design:.0%} of takeovers have an approval "
+                              "step or an IT resolver.",
+            "reopened_within_7d": "The agent 'resolved' it but the fix didn't stick: a hidden failure.",
+            "thumbs_down": "Too sparse ({rated} ratings). Use only as support.",
+            "neg": "Not related to bad outcomes, so it doesn't measure performance."}
+    names = {"human_takeover": "human_takeover", "reopened_within_7d": "reopened_within_7d",
+             "thumbs_down": "thumbs down", "neg": "negative sentiment (LLM)"}
+    g = x.groupby("sub_category_norm").agg(
+        n=("bad", "size"), bad=("bad", "mean"), human_takeover=("human_takeover", "mean"),
+        reopened_within_7d=("reopened_within_7d", "mean"), neg=("neg", "mean"),
+        td=("thumbs_down", "sum"), rated=("rated", "sum"))
+    g["thumbs_down"] = g.td / g.rated.replace(0, np.nan)
+    design = (x.human_takeover & (x.act_approval | x.resolver.eq("IT"))).sum() / x.human_takeover.sum()
+    rows = []
+    for c, txt in comp.items():
+        r_row = x[[c, "bad"]].astype(int).corr().iloc[0, 1]
+        r_sub = g[[c, "bad"]].corr().iloc[0, 1]
+        rows.append({"field": names[c], "corr. with bad (per conversation)": f"{r_row:.2f}",
+                     "corr. with bad (per sub-category)": f"{r_sub:.2f}",
+                     "what it means": txt.format(design=design, rated=int(x.rated.sum()))})
+    t1 = pd.DataFrame(rows)
+
+    base = x.bad.mean()
+    gg = g.drop(index=["complaint"], errors="ignore").copy()
+    gg["excess"] = gg.n * (gg.bad - base)
+    x["avoidable"] = x.reopened_within_7d | x.thumbs_down | (x.human_takeover & ~x.act_approval)
+    gg["avoid_n"] = x.groupby("sub_category_norm").avoidable.sum()
+    gg["takeover_n"] = (gg.n * gg.human_takeover).round().astype(int)
+    gg["reopen_n"] = (gg.n * gg.reopened_within_7d).round().astype(int)
+    top = lambda col, fmt: ", ".join(f"{i} ({fmt(v)})" for i, v in gg[col].sort_values(ascending=False).head(3).items())
+    t2 = pd.DataFrame([
+        dict(option="A. Excess failures", ranking=f"n × (bad rate − {base:.0%} baseline)",
+             top_3=top("excess", lambda v: f"+{v:.0f}"), trade_off="Simple, but it's really only a takeover ranking."),
+        dict(option="B. Rate only", ranking="bad rate", top_3=top("bad", lambda v: f"{v:.0%}"),
+             trade_off="Ignores volume and favours small groups."),
+        dict(option="C. Avoidable failures", ranking="reopen, thumbs down, or a takeover with no approval step",
+             top_3=top("avoid_n", lambda v: f"{v:.0f}"),
+             trade_off="Strips out by-design handoffs. Crude for now: the by-design rule only checks the approval tag. "
+                       "Needs a transcript check."),
+        dict(option="D. Two lenses (recommended)", ranking="takeover count AND reopen count",
+             top_3=f"{top('takeover_n', lambda v: f'{v} takeovers').split(', ')[0]}; "
+                   f"{top('reopen_n', lambda v: f'{v} reopens').split(', ')[0]}; then printing or mailbox_access",
+             trade_off="Captures both failure modes, and each maps to a different fix (integration or automation vs. "
+                       "correcting knowledge or flow)."),
+    ])
+    share = (x.bad & x.human_takeover).sum() / x.bad.sum()
+    return t1, t2, dict(share=share, base=base)
+
+
+def anatomy_section(d) -> Section:
+    t1, t2, k = _anatomy(d)
+    s = Section("ins-anatomy", "What 'bad outcome' really measures, and how to pick the top 3", icon="scale", lede=(
+        f"Bad outcome is essentially takeover: {k['share']:.0%} of bad conversations had a takeover. Reopen and "
+        "thumbs down are nearly independent of takeover, so they capture a <b>different failure</b>. "
+        "Slack incident excluded."))
+    s.add(grid(card("What each field measures", table(t1),
+                    "Two failure modes: <b>the agent can't do it</b> (takeover) and <b>the agent thinks it's done when "
+                    "it isn't</b> (reopen). A single composite hides the second.", ic="list-ordered")))
+    s.add(grid(card("Ways to pick the top 3", table(t2),
+                    "<b>Recommended: D.</b> The third pick, printing vs mailbox_access, depends on a transcript check "
+                    "of whether their takeovers are avoidable.", ic="target")))
+    return s
+
+
 def build():
     d = _frame()
     s = Section("ins-freq", "How common vs how badly it ends", icon="crosshair", lede=(
@@ -153,4 +223,4 @@ def build():
                     "takeover because they need approval or an IT action, so they look like integration candidates rather "
                     "than knowledge gaps. <i>password_reset</i> is the most frequent and handled well (26%). These are "
                     "candidates for the drill-down, not conclusions.", ic="crosshair")))
-    return [s]
+    return [s, anatomy_section(d)]
