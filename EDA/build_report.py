@@ -22,6 +22,7 @@ import s06_focus_vpn  # noqa: E402
 import s07_focus_appaccess  # noqa: E402
 import s08_focus_password  # noqa: E402
 import s09_slack_incident  # noqa: E402
+import s10_dont_act  # noqa: E402
 from common import write_normalized  # noqa: E402
 
 # (tab id, label, Lucide icon, sub-tabs). Each sub-tab = (sub id, label, icon, section modules).
@@ -36,6 +37,7 @@ TABS = [
     ("insights", "Insights", "lightbulb", [
         ("freq", "Frequency vs failure", "crosshair", [s05_insights]),
         ("slack", "Slack incident", "activity", [s09_slack_incident]),
+        ("dontact", "Don't act", "circle-slash", [s10_dont_act]),
     ]),
     ("focus", "Focused analysis", "target", [
         ("vpn", "1 · VPN", "network", [s06_focus_vpn]),
@@ -64,6 +66,7 @@ function openTab(t, sub) {
 document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => openTab(b.dataset.t));
 document.querySelectorAll('.subbtn').forEach(b => b.onclick = () => openTab(b.dataset.t, b.dataset.s));
 const [h0, h1] = location.hash.slice(1).split('/'); if (h0) openTab(h0, h1);
+window.addEventListener('hashchange', () => { const [a, b] = location.hash.slice(1).split('/'); if (a) openTab(a, b); });
 document.querySelectorAll('table.sortable').forEach(tb => tb.querySelectorAll('th').forEach((th, i) => {
   th.onclick = () => {
     const body = tb.tBodies[0], rows = [...body.rows];

@@ -47,9 +47,9 @@ Each item maps to a section of `docs/BRIEF.md`. ✅ done · 🔧 needs a change 
 - [ ] ❌ **Label trust table** ("decide how far to trust each enrichment field, and show how"): one row per LLM field (category, sub_category, entities, resolution, sentiment, summaries) → check used → verdict (trust / use with care / don't use). Evidence exists in pieces (s02, s03, Concur 32/35 and Slack 8/70 "resolved"); consolidate it, and add resolution vs system facts as a confusion table.
 
 ### 2 · Two patterns not to act on
-- [x] ✅ Two found, with numbers and transcripts: pattern B takeovers (s07) · generic-reset takeovers (s08).
-- [ ] 🔧 **Strength check**: the brief asks for patterns that *look important at first*. Ours are modest (13 and 9 takeovers). Stronger candidates: **Slack incident** (largest spike, one-off; already proven in s09) and **mailbox_access / distribution_list** (highest failure, possibly by design). Decide which two to headline; keep the others as supporting notes.
-- [ ] ❌ A single **"Don't act"** place (in the Summary tab) linking both, so the reader finds them.
+- [x] ✅ **Headliners** in Insights › Don't act (`s10_dont_act.py`): (1) the **Slack notifications spike**: the largest burst, but a one-off vendor outage, so no KB or integration change; its lesson (incident mode) goes to the design doc. (2) **mailbox_access + distribution_list**: 82% / 92% takeover, but the takeover is the designed manager-approval + IT step; the agent does its part (96–100%), reopen 4%. Would change our mind: large IT time per ticket → automate Exchange delegation.
+- [x] ✅ Supporting notes, linked from the same tab: pattern B takeovers (s07), generic-reset takeovers (s08).
+- [x] ✅ In-report links switch tabs (`hashchange`).
 
 ### 3 · Continuous-process design (1–2 pages, Markdown)
 - [ ] ❌ `docs/DESIGN.md`, focused on the three hard parts and their trade-offs:

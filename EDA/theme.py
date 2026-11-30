@@ -191,5 +191,7 @@ table.mini .sub {{ display:block; color:var(--slate); font-size:11px; font-weigh
 .impact > div {{ display:flex; justify-content:space-between; align-items:baseline; gap:14px; padding:8px 0; border-top:1px solid rgba(255,255,255,.14); }}
 .impact .pl {{ order:0; font-size:12.5px; color:#e6e5ff; line-height:1.35; }}
 .impact .pn {{ order:1; font-size:16px; font-weight:700; color:var(--lime); white-space:nowrap; text-align:right; }}
+a {{ color:var(--primary); font-weight:600; text-decoration:none; border-bottom:1px solid currentColor; }}
+.flag a {{ color:var(--lime); }}
 footer {{ text-align:center; color:var(--slate); font-size:12px; padding:24px 16px; }}
 """
