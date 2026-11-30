@@ -65,7 +65,8 @@ def _intent_bars(a: pd.DataFrame) -> go.Figure:
 def _pattern_bars(a: pd.DataFrame) -> go.Figure:
     g = a.groupby("kind").agg(n=("any", "size"), tk=(T, "sum"), ro=(R, "sum"))
     g = g.reindex(["A", "B", "C"])
-    labels = [f"{k} · {KIND[k]} (n={int(r.n)})" for k, r in g.iterrows()]
+    labels = [f"<b>Pattern {k}</b><br><span style='font-size:12px'>{KIND[k]} (n={int(r.n)})</span>"
+              for k, r in g.iterrows()]
     fig = go.Figure([
         go.Bar(y=labels, x=g.tk / g.n, name="takeover", orientation="h", marker_color=f"rgb({OUTCOME4['takeover only']})",
                customdata=g.tk, hovertemplate="takeover %{x:.0%} (%{customdata})<extra></extra>"),
@@ -73,7 +74,7 @@ def _pattern_bars(a: pd.DataFrame) -> go.Figure:
                customdata=g.ro, hovertemplate="reopen %{x:.0%} (%{customdata})<extra></extra>")])
     fig.update_layout(barmode="group", legend_title_text="")
     fig.update_xaxes(tickformat=".0%", title_text="share of conversations")
-    fig.update_yaxes(autorange="reversed")
+    fig.update_yaxes(autorange="reversed", tickfont=dict(size=17, color="#191c28"))
     return fig
 
 
@@ -189,15 +190,16 @@ def build():
                     "and the failures happen <b>after</b> that hand-off."))
     s.add(kpis([("app access conversations", n), ("failures", f"{fail} · {fail / n:.0%}"),
                 ("apps (intents)", a.user_intent.nunique()), ("routed to an approver", f"{a.approval.mean():.0%}"),
-                ("A · seat/license fail", f"{A['any'].mean():.0%}"), ("B · permission fail", f"{B['any'].mean():.0%}")]))
+                ("pattern A · seat/license fail", f"{A['any'].mean():.0%}"), ("pattern B · permission fail", f"{B['any'].mean():.0%}")]))
     s.add(grid(
         card("Sparse intents…", fig_html(_intent_bars(a), 430),
              "16 apps, mostly fewer than 10 conversations each. Only Figma is big enough to stand out on its own.",
              ic="chart-column"),
         card("…but two shared patterns", fig_html(_pattern_bars(a), 430),
-             f"<b>A</b> (seat or license that needs approval): {A[T].mean():.0%} takeover. <b>B</b> (permission "
-             f"granted by an owner or admin): takeover is lower, but it holds {int(B[R].sum())} of the {ro} reopens. "
-             "Pattern assigned from the agent's own wording.", ic="layers")))
+             f"<b>Pattern A</b> (seat or license that needs approval): {A[T].mean():.0%} takeover. <b>Pattern B</b> "
+             f"(permission granted by an owner or admin): takeover is lower, but it holds {int(B[R].sum())} of the {ro} "
+             "reopens. <b>Pattern C</b>: everything else. Pattern assigned from the agent's own wording.",
+             ic="layers")))
     s.add(_evidence(a))
     s.add(flag(
         "<b>Root cause: the agent stops at “request sent”.</b> "
