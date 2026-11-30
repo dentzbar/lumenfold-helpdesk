@@ -9,7 +9,7 @@ import plotly.graph_objects as go
 
 from common import Section, card, fig_html, flag, grid, kpis, load_norm, table
 from s05_insights import OUTCOME4, _outcome4, timeline_strip
-from s06_focus_vpn import _chat, _col
+from s06_focus_vpn import REPEAT_NOTE, REPEAT_ROW, _chat, _col
 
 SUB = "password_reset"
 CONCUR = "Log in to Concur to submit expenses"
@@ -127,12 +127,12 @@ def _plan(c: pd.DataFrame, g: pd.DataFrame) -> str:
         ("🧭", "<b>≥ 30 generic password resets</b> (Okta, locked out, forgot password) that must still get the "
                "Okta reset, plus other app logins (Workday, Salesforce) that must not get the Concur answer."),
         ("⚖️", "<b>Bias check:</b> generic resets run on the current and the new KB; the answer must not change."),
-        ("🔂", "<b>3 runs each</b>; the first reply is graded by rule (Okta reset given? Concur reset given?)."),
+        ("🔂", "<b>3 runs each</b>; the first reply is graded by rule (Okta reset given? Concur reset given?); repeatability gated on the 95% CI."),
         ("💬", "<b>Follow-up</b> “still not working” → must not close."),
     ])
     rows = [("✅ Concur gets the Concur reset first", f"0% <span class='sub'>({int(c.okta_reset.sum())}/{n} got Okta)</span>",
              f"≥ {TARGET_RECALL:.0%}"),
-            ("🔂 Repeatability: 3/3 runs agree", "–", "≥ 95%"),
+            REPEAT_ROW,
             ("🧭 Generic reset answer unchanged", "–", "≥ 95%"),
             ("💬 Closes after “still not working”", "–", "0%")]
     tbl = "".join(f"<tr><td>{x}</td><td>{y}</td><td><b>{z}</b></td></tr>" for x, y, z in rows)
@@ -149,7 +149,7 @@ def _plan(c: pd.DataFrame, g: pd.DataFrame) -> str:
            f"{s_lo:.0%}–{s_hi:.0%}: {int(it.it_fix_ok.sum())}/{len(it)} employees confirmed IT's Concur reset worked "
            f"(the rest did not reply). Assumes the agent can trigger the Concur reset; routing-only removes the "
            f"wasted Okta cycle and the false closes, but not the {tk} takeovers.</p>"
-           f"<span class='tag'>tracked after rollout</span></div>")
+           f"<p class='note'>" + REPEAT_NOTE + "</p><span class='tag'>tracked after rollout</span></div>")
     return f"<div class='plan-grid'>{fix}{ev}{exp}</div>"
 
 

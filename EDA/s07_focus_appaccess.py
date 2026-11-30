@@ -10,7 +10,7 @@ import plotly.graph_objects as go
 
 from common import Section, card, fig_html, flag, grid, kpis, load_norm, table
 from s05_insights import OUTCOME4, _outcome4, timeline_strip
-from s06_focus_vpn import _chat, _col
+from s06_focus_vpn import REPEAT_NOTE, REPEAT_ROW, _chat, _col
 
 SUB = "application_access"
 T, R = "human_takeover", "reopened_within_7d"
@@ -118,10 +118,11 @@ def _plan(a: pd.DataFrame) -> str:
         ("🗂️", "<b>≥ 50 access requests</b> across the 16 apps, phrased as seat, license, group, board, space or "
                "“can't see X”, seeded from the 120 real openers."),
         ("🧭", "<b>≥ 30 unrelated requests</b> (password reset, MFA, VPN, hardware) whose answers must not change."),
-        ("🔂", "<b>3 runs each</b>; graded by rule: right approver? no false “automatic” claim? not closed while pending?"),
+        ("🔂", "<b>3 runs each</b>; graded by rule: right approver? no false “automatic” claim? not closed while pending? Repeatability gated on the 95% CI."),
         ("🔌", "<b>Integration test:</b> simulated approval → seat assigned → notification, for each wired app."),
     ])
     rows = [("🔌 Seat requests fulfilled without IT takeover", f"{1 - A[T].mean():.0%}", "≥ 90%"),
+            REPEAT_ROW,
             ("🧠 False “automatic” claims", f"{int(A.auto_promise.sum())} chats", "0"),
             ("📌 Closed while pending", f"{a.closed_pending.mean():.0%}", "0%"),
             ("🧭 Unrelated answers unchanged", "–", "≥ 95%")]
@@ -138,7 +139,7 @@ def _plan(a: pd.DataFrame) -> str:
            f"<div><span class='pn'>{a_tk} + {b_ro}</span><span class='pl'>takeovers (A) + reopens (B) addressed</span></div></div>"
            f"<p class='note'>Assumes 60–90% of A's {a_tk} takeovers are removed by auto-provisioning, and 50–90% of "
            f"B's {b_ro} reopens by keeping requests open with a follow-up. B's {b_tk} takeovers (owner actions) are "
-           "left unchanged.</p><span class='tag'>tracked after rollout</span></div>")
+           "left unchanged.</p><p class='note'>" + REPEAT_NOTE + "</p><span class='tag'>tracked after rollout</span></div>")
     return f"<div class='plan-grid'>{fix}{ev}{exp}</div>"
 
 

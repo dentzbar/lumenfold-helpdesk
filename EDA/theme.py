@@ -185,7 +185,7 @@ ul.plan li {{ display:flex; gap:9px; }}
 ul.plan .em {{ font-size:16px; flex:none; width:22px; text-align:center; }}
 .plan-col > .tag {{ align-self:flex-start; margin-top:auto; font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; background:var(--muted); color:var(--primary); padding:2px 8px; border-radius:999px; }}
 table.mini {{ font-size:12px; }} table.mini td, table.mini th {{ padding:6px 8px; }}
-table.mini .sub {{ color:var(--slate); font-size:11px; }}
+table.mini .sub {{ display:block; color:var(--slate); font-size:11px; font-weight:400; }}
 .impact {{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; background:var(--navy); border-radius:12px; padding:12px; }}
 .impact .pn {{ display:block; font-size:17px; font-weight:700; color:var(--lime); line-height:1.2; }}
 .impact .pl {{ font-size:10px; text-transform:uppercase; letter-spacing:.05em; color:#c7c5ff; }}

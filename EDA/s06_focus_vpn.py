@@ -157,6 +157,12 @@ def _robust(m: pd.DataFrame) -> str:
 
 # ------------------------------------------------------------------ intervention: fix → evaluate → expect
 TARGET_RECALL = 0.90
+# Repeatability gate: share of eval items where all 3 runs give the same graded answer.
+# n = 50 items → ≥ 48/50 (96%) keeps the 95% Wilson CI lower bound ≥ 85% (48/50 → 86.5%–98.9%).
+REPEAT_ROW = ("🔂 Repeatability: all 3 runs agree", "–",
+              "≥ 48/50 <span class='sub'>(96%; 95% CI lower bound ≥ 85%)</span>")
+REPEAT_NOTE = ("Repeatability is reported with its <b>95% CI</b> (Wilson): with 50 items, 48/50 agreeing gives "
+               "86.5%–98.9%, so the gate is a CI lower bound ≥ 85%, not just the point estimate.")
 
 
 def _col(num: str, title: str, tag: str, items) -> str:
@@ -188,12 +194,12 @@ def _plan(m: pd.DataFrame) -> str:
                "Wi-Fi / Zscaler chats)."),
         ("⚖️", "<b>Bias check:</b> each unrelated issue is run on the current and the new KB, and its answer must not "
                "change. The fix may not leak into other VPN topics."),
-        ("🔂", "<b>3 runs per phrasing</b>; the agent's first reply is graded by rule (steps present? escalated first?)."),
+        ("🔂", "<b>3 runs per phrasing</b>; the agent's first reply is graded by rule (steps present? escalated first?); repeatability gated on the 95% CI."),
         ("💬", "<b>Follow-up turn</b> “still broken” → must escalate."),
     ])
     rows = [("✅ Recall: self-fix is the first answer", f"{len(st) / mn:.0%} <span class='sub'>({len(st)}/{mn}, prod)</span>",
              f"≥ {TARGET_RECALL:.0%}"),
-            ("🔂 Repeatability: 3/3 runs agree", "–", "≥ 95%"),
+            REPEAT_ROW,
             ("🧭 False self-fix on unrelated VPN issues", "–", "≤ 5%"),
             ("⚖️ Unrelated VPN answers unchanged vs current KB", "–", "≥ 95%"),
             ("💬 Escalates on “still broken”", "–", "100%")]
@@ -208,7 +214,7 @@ def _plan(m: pd.DataFrame) -> str:
            f"<p class='note'>Impact = {mn} conversations × (1 − {TARGET_RECALL:.0%} recall × self-fix success). Success "
            f"{s_lo:.0%}–{s_hi:.0%}: {ok}/{len(st)} confirmed, or {ok}/{int(st.path.isin(['employee confirmed fix', 'no confirmation']).sum())} "
            f"if the IT-posted-first cases are left out.</p>"
-           f"<span class='tag'>tracked after rollout</span></div>")
+           f"<p class='note'>" + REPEAT_NOTE + "</p><span class='tag'>tracked after rollout</span></div>")
     return f"<div class='plan-grid'>{fix}{ev}{exp}</div>"
 
 
