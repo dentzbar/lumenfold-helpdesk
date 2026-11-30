@@ -142,7 +142,7 @@ def _plan(c: pd.DataFrame, g: pd.DataFrame) -> str:
            f"<tbody>{tbl}</tbody></table>"
            f"<div class='impact'><div><span class='pn'>{fail / n:.0%} → {(fail - cut_hi) / n:.0%}–{(fail - cut_lo) / n:.0%}</span>"
            f"<span class='pl'>Failure rate, Concur login</span></div>"
-           f"<div><span class='pn'>−{cut_lo} to −{cut_hi}</span><span class='pl'>Change in failures per 90 days</span></div>"
+           f"<div><span class='pn'>{fail} → {fail - cut_hi}–{fail - cut_lo}</span><span class='pl'>Failed Concur conversations in the 90-day window (Jun–Aug), today → expected</span></div>"
            f"<div><span class='pn'>{sub_fail / sub_n:.0%} → {(sub_fail - cut_hi) / sub_n:.0%}–{(sub_fail - cut_lo) / sub_n:.0%}</span>"
            f"<span class='pl'>Failure rate, all password_reset</span></div></div>"
            f"<p class='note'>Impact = {fail} failures × {TARGET_RECALL:.0%} recall × Concur-reset success. Success "

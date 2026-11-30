@@ -209,7 +209,7 @@ def _plan(m: pd.DataFrame) -> str:
            f"<tbody>{tbl}</tbody></table>"
            f"<div class='impact'><div><span class='pn'>{mtk / mn:.0%} → {tk_lo / mn:.0%}–{tk_hi / mn:.0%}</span>"
            f"<span class='pl'>Takeover rate, Mac after OS update</span></div>"
-           f"<div><span class='pn'>−{mtk - tk_hi:.0f} to −{mtk - tk_lo:.0f}</span><span class='pl'>Change in takeovers per 90 days</span></div>"
+           f"<div><span class='pn'>{mtk} → {tk_lo:.0f}–{tk_hi:.0f}</span><span class='pl'>Takeovers in the 90-day window (Jun–Aug), today → expected</span></div>"
            f"<div><span class='pn'>≤ 5%</span><span class='pl'>Reopen guardrail (today 0/{len(st)})</span></div></div>"
            f"<p class='note'>Impact = {mn} conversations × (1 − {TARGET_RECALL:.0%} recall × self-fix success). Success "
            f"{s_lo:.0%}–{s_hi:.0%}: {ok}/{len(st)} confirmed, or {ok}/{int(st.path.isin(['employee confirmed fix', 'no confirmation']).sum())} "

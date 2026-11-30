@@ -135,7 +135,7 @@ def _plan(a: pd.DataFrame) -> str:
            f"<tbody>{tbl}</tbody></table>"
            f"<div class='impact'><div><span class='pn'>{cur / len(a):.0%} → {(cur - hi_save) / len(a):.0%}–{(cur - lo_save) / len(a):.0%}</span>"
            f"<span class='pl'>Failure rate, application_access</span></div>"
-           f"<div><span class='pn'>−{lo_save} to −{hi_save}</span><span class='pl'>Change in failures per 90 days</span></div>"
+           f"<div><span class='pn'>{cur} → {cur - hi_save}–{cur - lo_save}</span><span class='pl'>Failed conversations in the 90-day window (Jun–Aug), today → expected</span></div>"
            f"<div><span class='pn'>{a_tk} + {b_ro}</span><span class='pl'>Failures targeted: pattern A takeovers + pattern B reopens</span></div></div>"
            f"<p class='note'>Assumes 60–90% of A's {a_tk} takeovers are removed by auto-provisioning, and 50–90% of "
            f"B's {b_ro} reopens by keeping requests open with a follow-up. B's {b_tk} takeovers (owner actions) are "
