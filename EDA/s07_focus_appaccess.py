@@ -141,6 +141,27 @@ def _plan(a: pd.DataFrame) -> str:
     return f"<div class='plan-grid'>{fix}{ev}{exp}</div>"
 
 
+def _not_worth(a: pd.DataFrame) -> str:
+    """B takeovers: IT stands in for a silent owner; nothing the agent does predicts them."""
+    B = a[a.kind == "B"]
+    ag = B.conversation_content.apply(_agent)
+    em = B.conversation_content.apply(lambda c: " ".join(m["content"] for m in c if m["actor_role"] == "employee").lower())
+    feats = {"Agent opened an IT ticket": ag.str.contains(r"ticket|inc-|escalat"),
+             "Closed while pending": B.closed_pending,
+             "Employee asked “how long?”": em.str.contains("how long")}
+    rows = "".join(f"<tr><td>{k}</td><td>{int(B[T][v].sum())}/{int(v.sum())}</td>"
+                   f"<td>{int(B[T][~v].sum())}/{int((~v).sum())}</td></tr>" for k, v in feats.items())
+    tk = int(B[T].sum())
+    return (f"<p><span class='badge drop'>don't act</span> <b>B's {tk} takeovers</b> ({B[T].mean():.0%}, vs "
+            f"{a[a.kind == 'C'][T].mean():.0%} in C and {a[a.kind == 'A'][T].mean():.0%} in A)</p>"
+            "<ul class='plan'><li>👤 The owner never appears in any B transcript; in every takeover IT posts a generic "
+            "“Done”, doing the owner's step.</li>"
+            "<li>🔁 The agent's wording is the same with and without a takeover; none of its behaviours predicts one.</li>"
+            "<li>🏢 The lever is an owner response SLA (an org process), not the agent.</li></ul>"
+            "<table class='t mini'><thead><tr><th>agent behaviour</th><th>takeover if yes</th><th>if no</th></tr></thead>"
+            f"<tbody>{rows}</tbody></table>")
+
+
 def _robust(a: pd.DataFrame) -> str:
     rows = []
     for col, lab in (("employee_site", "office"), ("enrichment_version", "enrichment version"), ("month", "month")):
@@ -185,6 +206,9 @@ def build():
         "with no follow-up loop, so employees come back. This is an <b>integration gap</b> (A) plus a <b>flow gap</b> "
         "(B), not missing knowledge."))
     s.add(grid(card("Intervention: close the loop after approval", _plan(a), ic="target")))
+    s.add(grid(card("Not worth acting on: B takeovers", _not_worth(a),
+                    "Small n (49 conversations); all differences p &gt; 0.5. The B fix above targets only B's reopens.",
+                    ic="circle-slash")))
     s.add(grid(card("How robust is this?", _robust(a),
                     "Pattern A fails more than B in each office and in both enrichment versions, so it is not a one-off. "
                     "<b>Sensitive:</b> the pattern split is a keyword rule on the agent's wording; n per cell is small "
