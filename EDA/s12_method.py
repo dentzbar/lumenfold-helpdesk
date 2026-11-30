@@ -90,6 +90,6 @@ def build():
             ("Closed while pending (first version)", "12 of 49", "<b>7/12</b>", "5 had already been fulfilled by IT. Rule fixed: 49 → 26 chats"),
         ]), "Read by Claude Code from fixed random samples, single reader, not a blind human check. 12/12 still allows up to about a "
             "24% error rate (95% Wilson CI).", ic="list-checks")))
-    s2.add(flag("<b>What this changes:</b> VPN and Concur rest on rules that hold up. Application access pattern A does too; "
-                "its <b>pattern B flow gap is the weakest claim</b> in the top 3, with only 3 reopens behind it."))
+    s2.add(flag("<b>What this changes:</b> VPN and Concur rest on rules that hold up. Application access is "
+                "<b>narrowed to pattern A</b> (seats and licenses); B and C failed this check and are only a supporting note."))
     return [s1, s2]

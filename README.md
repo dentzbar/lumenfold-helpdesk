@@ -14,7 +14,7 @@ Take-home analysis of 90 days of Lumenfold helpdesk conversations (1,041 rows, 1
 | # | Opportunity | Today | Root cause | Intervention | Expected, same 90 days | Confidence |
 |---|---|---|---|---|---|---|
 | 1 | VPN on a Mac after an OS update | 69 of 90 taken over | the agent knows the fix but gives it in 24% of chats | make the self-fix the first answer | 69 → 28–53 takeovers | robust; fix success rests on 22 chats |
-| 2 | Application access after approval | 47 of 120 fail | seats are assigned by hand (pattern A); some chats sign off while pending (pattern B) | assign on approval; keep pending requests open | 47 → 27–34 failures | mixed: A solid, B weak |
+| 2 | App seats and licenses after approval | 19 of 31 fail | seats are approved, then IT assigns them by hand | assign on approval; correct the “automatic” claim | 19 → 2–8 failures | medium: mostly Figma, effect size assumed |
 | 3 | Concur login | 31 of 35 fail | the agent resets Okta; Concur has its own login | correct the knowledge, add a Concur reset | 31 → 14–19 failures | cause robust, impact uncertain |
 
 **Looks important, but we would not act:** the Slack notifications spike (one-off vendor outage), and mailbox access and

@@ -106,8 +106,7 @@ def build():
                card("2 · mailbox_access and distribution_list", _hand_off(d), ic="mail")))
     s.add(flag(
         "<b>Supporting notes</b> (smaller, inside the focus sections): "
-        f"{_link('focus/appaccess', 'pattern B takeovers')}: IT stands in for a silent owner, no agent behaviour "
-        "predicts it; "
+        f"{_link('focus/appaccess', 'other approver-routed access requests (B and C)')}: IT fulfils them when no owner answers in the thread; "
         f"{_link('focus/password', 'generic-reset takeovers')}: IT redoes a reset the agent already finished. "
         "Both are IT workflow, not agent behaviour."))
     return [s]

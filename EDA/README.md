@@ -48,7 +48,7 @@ Each item maps to a section of `docs/BRIEF.md`. ✅ done · 🔧 needs a change 
 
 ### 2 · Two patterns not to act on
 - [x] ✅ **Headliners** in Insights › Don't act (`s10_dont_act.py`): (1) the **Slack notifications spike**: the largest burst, but a one-off vendor outage, so no KB or integration change; its lesson (incident mode) goes to the design doc. (2) **mailbox_access + distribution_list**: 82% / 92% takeover, but the takeover is the designed manager-approval + IT step; the agent does its part (96–100%), reopen 4%. Would change our mind: large IT time per ticket → automate Exchange delegation.
-- [x] ✅ Supporting notes, linked from the same tab: pattern B takeovers (s07), generic-reset takeovers (s08).
+- [x] ✅ Supporting notes, linked from the same tab: patterns B and C, now a supporting note (s07; finding 2 is narrowed to pattern A), generic-reset takeovers (s08).
 - [x] ✅ In-report links switch tabs (`hashchange`).
 
 ### 3 · Continuous-process design (1–2 pages, Markdown)

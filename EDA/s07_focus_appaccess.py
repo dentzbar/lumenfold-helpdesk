@@ -1,4 +1,4 @@
-"""Top 3 opportunities › 2 · Application access: sparse intents, two shared failure patterns.
+"""Top 3 opportunities › 2 · Application access: sparse intents, one clear failure pattern (seats and licenses).
 
 Patterns are read from the transcript text (agent / employee / IT operator turns), not from LLM labels.
 """
@@ -86,7 +86,6 @@ def _pick(df):
 def _evidence(a: pd.DataFrame) -> str:
     x = _pick(a[(a.kind == "A") & a[T] & a.it_after_approval])
     y = _pick(a[(a.kind == "A") & a.auto_promise & a[T]])
-    z = _pick(a[(a.kind == "B") & a[R] & a.closed_pending & ~a[T]])
     hl = ("Approval came through", "editor seat assigned", "assigned automatically", "mark this as resolved",
           "I've asked the board admin", "requested access", "Request sent")
     return grid(
@@ -94,93 +93,62 @@ def _evidence(a: pd.DataFrame) -> str:
              "The agent's job ends at “request sent”. After approval a human provisions the seat, which counts as a takeover.",
              ic="quote"),
         card("A · The agent promises automation that doesn't happen", _chat(y.conversation_content, hl),
-             "“Assigned automatically once approved”, yet IT assigns it. The agent's knowledge describes a flow that "
-             "doesn't exist.", ic="quote"),
-        card("B · Closed while still pending", _chat(z.conversation_content, hl),
-             "The request goes to the owner, the chat is marked resolved, nobody follows up, and the employee comes back.",
-             ic="quote"))
+             "“Assigned automatically once approved”, yet IT assigns it. The agent's knowledge describes as automatic a step that "
+             "IT carries out by hand.", ic="quote"))
 
 
 # ------------------------------------------------------------------ intervention
 def impact(a: pd.DataFrame) -> dict:
-    """Expected failures: 60–90% of pattern A takeovers and 50–90% of pattern B reopens removed."""
-    A, B = a[a.kind == "A"], a[a.kind == "B"]
-    a_tk, b_ro = int(A[T].sum()), int((B[R] & B.closed_pending).sum())  # only reopens the flow fix can reach
-    cur = int(a["any"].sum())
-    return dict(n=len(a), today=cur, lo=cur - round(0.9 * a_tk + 0.9 * b_ro), hi=cur - round(0.6 * a_tk + 0.5 * b_ro),
-                unit="failures")
+    """Expected pattern A failures: 60–90% of its takeovers removed by assigning the seat on approval."""
+    A = a[a.kind == "A"]
+    tk, cur = int(A[T].sum()), int(A["any"].sum())
+    return dict(n=len(A), today=cur, lo=cur - round(0.9 * tk), hi=cur - round(0.6 * tk), unit="failures")
 
 
 def _plan(a: pd.DataFrame) -> str:
-    A, B = a[a.kind == "A"], a[a.kind == "B"]
-    fix = _col("1", "Fix the flow", "integration + agent flow", [
-        ("🔌", "<b>A · Auto-provision on approval:</b> extend the existing license-assignment flow (already used "
-               "for Zoom Pro) to Figma editor, Salesforce, Datadog, HubSpot seats. Approval click → seat assigned → "
+    A = a[a.kind == "A"]
+    fix = _col("1", "Fix the flow", "integration + knowledge correction", [
+        ("🔌", "<b>Auto-provision on approval:</b> extend the existing license-assignment flow (already used "
+               "for Zoom Pro) to Figma editor, Salesforce, Datadog seats. Approval click → seat assigned → "
                "employee notified."),
         ("🧠", "<b>Correct the knowledge:</b> the agent may say “assigned automatically” only for apps that are "
                "actually wired; otherwise it says “IT assigns it after approval, usually within X h”."),
-        ("📌", "<b>B · Never close while pending:</b> keep the request open, post the approver's decision back in the "
-               "thread, and nudge the approver after 24 h."),
         ("🧭", "<b>Approver lookup</b> from the org chart, not a guess; accept the employee's correction."),
     ])
     ev = _col("2", "Evaluate before shipping", "offline eval + integration test", [
-        ("🗂️", "<b>≥ 50 access requests</b> across the 16 apps, phrased as seat, license, group, board, space or "
-               "“can't see X”, seeded from the 120 real openers."),
-        ("🧭", "<b>≥ 30 unrelated requests</b> (password reset, MFA, VPN, hardware) whose answers must not change."),
-        ("🔂", "<b>3 runs each</b>; graded by rule: right approver? no false “automatic” claim? not closed while pending? Repeatability gated on the 95% CI."),
+        ("🗂️", "<b>≥ 50 seat and license requests</b>, seeded from the 31 real openers."),
+        ("🧭", "<b>≥ 30 other requests</b> (owner or admin permissions, password reset, MFA, VPN, hardware) whose answers must not change."),
+        ("🔂", "<b>3 runs each</b>; graded by rule: right approver? no false “automatic” claim? Repeatability gated on the 95% CI."),
         ("🔌", "<b>Integration test:</b> simulated approval → seat assigned → notification, for each wired app."),
     ])
     rows = [("🔌 Seat requests fulfilled without IT takeover", f"{1 - A[T].mean():.0%}", "≥ 90%"),
             REPEAT_ROW,
             ("🧠 “Automatic” claims with no automation", f"{int(A.auto_promise.sum())} chats", "0"),
-            ("📌 Closed while pending", f"{a.closed_pending.mean():.0%}", "0%"),
             ("🧭 Unrelated answers unchanged", "–", "≥ 95%")]
     tbl = "".join(f"<tr><td>{x}</td><td>{y}</td><td><b>{z}</b></td></tr>" for x, y, z in rows)
-    a_tk, b_ro, b_tk = int(A[T].sum()), int((B[R] & B.closed_pending).sum()), int(B[T].sum())
     imp = impact(a)
-    cur, lo_save, hi_save = imp["today"], imp["today"] - imp["hi"], imp["today"] - imp["lo"]
+    nA, cur, lo, hi = imp["n"], imp["today"], imp["lo"], imp["hi"]
     exp = (f"<div class='plan-col'><div class='plan-h'><span class='num'>3</span><b>Expected metrics</b></div>"
            f"<table class='t mini'><thead><tr><th>metric</th><th>today</th><th>ship gate</th></tr></thead>"
            f"<tbody>{tbl}</tbody></table>"
-           f"<div class='impact'><div><span class='pn'>{cur / len(a):.0%} → {(cur - hi_save) / len(a):.0%}–{(cur - lo_save) / len(a):.0%}</span>"
-           f"<span class='pl'>Failure rate, application_access</span></div>"
-           f"<div><span class='pn'>{cur} → {cur - hi_save}–{cur - lo_save}</span><span class='pl'>Failed conversations in the 90-day window (Jun–Aug), today → expected</span></div>"
-           f"<div><span class='pn'>{a_tk} + {b_ro}</span><span class='pl'>Failures targeted: pattern A takeovers + pattern B reopens</span></div></div>"
-           f"<p class='note'>Assumes 60–90% of A's {a_tk} takeovers are removed by auto-provisioning, and 50–90% of "
-           f"B's {b_ro} reopens by keeping requests open with a follow-up. B's {b_tk} takeovers (owner actions) are "
-           "left unchanged.</p><p class='note'>" + REPEAT_NOTE + "</p><span class='tag'>tracked after rollout</span></div>")
+           f"<div class='impact'><div><span class='pn'>{cur / nA:.0%} → {lo / nA:.0%}–{hi / nA:.0%}</span>"
+           "<span class='pl'>Failure rate, seat and license requests</span></div>"
+           f"<div><span class='pn'>{cur} → {lo}–{hi}</span><span class='pl'>Failed seat and license requests in the 90-day window (Jun–Aug), today → expected</span></div>"
+           f"<div><span class='pn'>{int(a['any'].sum())} → {int(a['any'].sum()) - cur + lo}–{int(a['any'].sum()) - cur + hi}</span><span class='pl'>All application_access failures</span></div></div>"
+           "<p class='note'>Assumes 60–90% of these takeovers are removed by assigning the seat on approval; the range is an "
+           "assumption, not measured.</p><p class='note'>" + REPEAT_NOTE + "</p><span class='tag'>tracked after rollout</span></div>")
     return f"<div class='plan-grid'>{fix}{ev}{exp}</div>"
 
 
-def _fisher(x, y) -> float:
-    from scipy.stats import fisher_exact
-    return fisher_exact([[int((x & y).sum()), int((x & ~y).sum())], [int((~x & y).sum()), int((~x & ~y).sum())]])[1]
-
-
-def _not_worth(a: pd.DataFrame) -> str:
-    """B takeovers: IT stands in for a silent owner; nothing the agent does predicts them."""
-    B = a[a.kind == "B"]
-    ag = B.conversation_content.apply(_agent)
-    em = B.conversation_content.apply(lambda c: " ".join(m["content"] for m in c if m["actor_role"] == "employee").lower())
-    feats = {"Agent opened an IT ticket": ag.str.contains(r"ticket|inc-|escalat"),
-                          "Employee asked “how long?”": em.str.contains("how long"),
-             "Slack channel": B.channel == "slack",
-             "5+ turns": B.conversation_content.str.len() >= 5,
-             "5+ turns, IT messages excluded": B.conversation_content.apply(
-                 lambda c: sum(m["actor_role"] != "it_operator" for m in c)) >= 5}
-    rows = "".join(f"<tr><td>{k}</td><td>{int(B[T][v].sum())}/{int(v.sum())}</td>"
-                   f"<td>{int(B[T][~v].sum())}/{int((~v).sum())}</td><td>{_fisher(v, B[T]):.2f}</td></tr>"
-                   for k, v in feats.items())
-    tk = int(B[T].sum())
-    return (f"<p><span class='badge drop'>don't act</span> <b>Pattern B's {tk} takeovers</b> ({B[T].mean():.0%}, vs "
-            f"{a[a.kind == 'C'][T].mean():.0%} in pattern C, the requests matching neither A nor B, and "
-            f"{a[a.kind == 'A'][T].mean():.0%} in pattern A)</p>"
-            "<ul class='plan'><li>👤 The owner never appears in any pattern B transcript; in every takeover IT posts a generic "
-            "“Done”, doing the owner's step.</li>"
-            "<li>🔁 The agent's messages look the same with and without a takeover; nothing it does predicts one (table).</li>"
-            "<li>🏢 The lever is an owner response SLA (an org process), not the agent.</li></ul>"
-            "<table class='t mini'><thead><tr><th>tested</th><th>takeover if yes</th><th>if no</th><th>p (Fisher)</th></tr></thead>"
-            f"<tbody>{rows}</tbody></table>")
+def _note_bc(a: pd.DataFrame) -> str:
+    """Patterns B and C: one approver-routed group, kept as a supporting note."""
+    o = a[a.kind != "A"]
+    return (f"<p><span class='badge drop'>don't act</span> <b>Other approver-routed requests (patterns B and C): {len(o)} chats, "
+            f"{int(o['any'].sum())} failures ({o['any'].mean():.0%})</b></p><ul class='plan'>"
+            f"<li><span class='em'>👤</span><span>{int(o[T].sum())} takeovers ({o[T].mean():.0%}): no owner speaks in the "
+            "transcripts, and IT fulfils the request. In B we found nothing the agent does that predicts it.</span></li>"
+            f"<li><span class='em'>📌</span><span>{int(o.closed_pending.sum())} chats end with a sign-off and no fulfilment; only "
+            f"{int((o.closed_pending & o[R]).sum())} of them reopen, too few to act on.</span></li></ul>")
 
 
 def _robust(a: pd.DataFrame) -> str:
@@ -201,41 +169,38 @@ def build():
     a = frame()
     n, tk, ro, fail = len(a), int(a[T].sum()), int(a[R].sum()), int(a["any"].sum())
     A, B = a[a.kind == "A"], a[a.kind == "B"]
-    s = Section("focus-appaccess", "Application access: approval is the easy part, fulfilment is where it breaks",
+    s = Section("focus-appaccess", "Application access: seats are approved, then IT assigns them by hand",
                 icon="user-check", boxed=True, lede=(
                     f"<b>application_access</b> has {fail} failures in {n} conversations ({tk} takeovers, {ro} reopens), "
                     f"spread over {a.user_intent.nunique()} apps with no dominant intent. Read across apps, the "
                     f"transcripts show one shared shape: {int(a.approval.sum())} of {n} requests go to an approver, "
-                    "and the failures happen <b>after</b> that hand-off."))
-    s.add(who_line(a, "Anyone requesting an app seat or permission, across 16 apps and every office; pattern A hits paid-seat apps (Figma, Salesforce, Datadog, HubSpot)."))
+                    "and one kind clearly fails after it: <b>paid seats and licenses</b> ("
+                    f"{len(A)} chats, {int(A['any'].sum())} failures)."))
+    s.add(who_line(A, "Anyone requesting a paid seat or license, mostly Figma (24), then Datadog (4) and Salesforce (3). Tel Aviv asks more often, but the failure rate is similar in every office (57–67%)."))
     s.add(kpis([("app access conversations", n), ("failures", f"{fail} · {fail / n:.0%}"),
                 ("apps (intents)", a.user_intent.nunique()), ("routed to an approver", f"{a.approval.mean():.0%}"),
-                ("pattern A · seat/license fail", f"{A['any'].mean():.0%}"), ("pattern B · permission fail", f"{B['any'].mean():.0%}")]))
-    s.add(timeline_strip(a, "application_access"))
+                ("pattern A · seat/license fail", f"{A['any'].mean():.0%}"), ("pattern A conversations", len(A))]))
+    s.add(timeline_strip(A, "Seat / license"))
     s.add(grid(
         card("Sparse intents…", fig_html(_intent_bars(a), 430),
              "16 apps, mostly fewer than 10 conversations each. Only Figma is big enough to stand out on its own.",
              ic="chart-column"),
-        card("…but two shared patterns", fig_html(_pattern_bars(a), 430),
-             f"<b>Pattern A</b> (seat or license that needs approval): {A[T].mean():.0%} takeover. <b>Pattern B</b> "
-             f"(permission granted by an owner or admin): takeover is lower, but it holds {int(B[R].sum())} of the {ro} "
-             "reopens. <b>Pattern C</b>: everything else. Pattern assigned from the agent's own wording.",
+        card("…but one clear shared pattern", fig_html(_pattern_bars(a), 430),
+             f"<b>Pattern A</b> (seat or license that needs approval): {A[T].mean():.0%} takeover. <b>Patterns B and C</b> (owner, admin or other approver) fail less and are kept "
+             "as a note below. Pattern assigned from the agent's own wording.",
              ic="layers")))
     s.add(_evidence(a))
     s.add(flag(
         "<b>Root cause: the agent stops at “request sent”.</b> "
         f"<b>A</b>: after approval nothing provisions the seat, so IT does it by hand ({int(A.it_after_approval.sum())} IT "
         f"posts literally say “approval came through”), and in {int(A.auto_promise.sum())} chats the agent says "
-        f"it will happen automatically (IT then assigned it in {int((A.auto_promise & A[T]).sum())}). <b>B</b>: {int(B.closed_pending.sum())} of {len(B)} chats end with a sign-off and no fulfilment in the thread; {int((B.closed_pending & B[R]).sum())} of them reopen (too few to prove the sign-off is the cause), "
-        "with no follow-up loop. This is an <b>integration gap</b> (A) plus a <b>flow gap</b> "
-        "(B), not missing knowledge."))
+        f"it will happen automatically (IT then assigned it in {int((A.auto_promise & A[T]).sum())}). This is an <b>integration gap</b>, plus a claim of automation to correct."))
     s.add(grid(card("Intervention: close the loop after approval", _plan(a), ic="target")))
-    s.add(grid(card("Not worth acting on: pattern B takeovers", _not_worth(a),
-                    "Small n (49), so weak effects could be missed. Only “5+ turns” is below 0.05, and it disappears once IT's own messages are not counted. The pattern B fix above targets only its reopens.",
-                    ic="circle-slash")))
+    s.add(grid(card("Supporting note: patterns B and C", _note_bc(a),
+                    "A transcript sample shows B and C are the same kind of request in different words.", ic="circle-slash")))
     s.add(grid(card("How robust is this?", _robust(a),
                     "Pattern A fails more than B in each office and in both enrichment versions, so it is not a one-off. "
                     "<b>Sensitive:</b> the pattern split is a keyword rule on the agent's wording; n per cell is small "
-                    "(&lt; 20), so treat the per-cell rates as directional. <b>B vs C:</b> a read sample shows C is mostly the same approver-routed request as B in other words, so treat B and C as one group. <b>Data note:</b> 25 of 1,000 transcripts "
+                    "(&lt; 20), so treat the per-cell rates as directional. 24 of the 31 chats are Figma. <b>Data note:</b> 25 of 1,000 transcripts "
                     "(2.5%, 5 here) have employee and agent roles swapped; they are kept as-is. <b>Would change the ranking:</b> evidence that seat assignment cannot be automated for these apps (no admin API or licence-pool budget), or that IT already batches the provisioning at negligible cost.", ic="scale")))
     return [s]

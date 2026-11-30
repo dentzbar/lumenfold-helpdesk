@@ -124,14 +124,14 @@ nav .wrap {{ align-items:center; }}
 .subbtn.on {{ color:var(--primary); font-weight:600; border-bottom-color:var(--primary); }}
 .sub nav .wrap {{ padding-top:0; padding-bottom:0; }}
 .sep {{ width:1px; height:22px; background:var(--muted2); flex:none; margin:0 4px; }}
-.toc {{ background:#fff; border-radius:16px; padding:18px 22px; margin-top:24px; border-left:4px solid var(--lime); }}
-.toc-h {{ display:flex; align-items:center; gap:8px; font-weight:600; font-size:13px; text-transform:uppercase; letter-spacing:.06em; color:var(--slate); margin-bottom:8px; }}
+.toc {{ margin-top:14px; padding:0 2px; }}
+.toc-h {{ display:flex; align-items:center; gap:6px; font-weight:400; font-size:10.5px; color:#9a9bb5; margin-bottom:2px; }} .toc-h .ic {{ width:12px; height:12px; opacity:.5; }}
 .toc ol {{ margin:0; padding:0; list-style:none; columns:2 260px; column-gap:24px; counter-reset:toc; }}
 .toc li {{ counter-increment:toc; break-inside:avoid; }}
-.toc a {{ display:flex; align-items:center; gap:10px; padding:6px 8px; border-radius:10px; text-decoration:none; color:var(--navy); font-size:14px; }}
-.toc a::before {{ content:counter(toc, decimal-leading-zero); font-size:11px; color:var(--slate); width:18px; }}
-.toc a:hover {{ background:var(--muted); }}
-.toc a .ic {{ width:16px; height:16px; }}
+.toc a {{ display:flex; align-items:center; gap:7px; padding:1px 0; text-decoration:none; border-bottom:0; color:#8a8ba6; font-weight:400; font-size:11.5px; }}
+.toc a::before {{ content:counter(toc, decimal-leading-zero); font-size:10px; color:#b4b5c8; width:14px; }}
+.toc a:hover {{ color:var(--primary); }}
+.toc a .ic {{ width:12px; height:12px; opacity:.45; filter:grayscale(1); }}
 section {{ scroll-margin-top:110px; }}
 .badge {{ display:inline-block; font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; padding:1px 6px; border-radius:6px; margin-right:8px; vertical-align:1px; }}
 .badge.drop {{ background:#ff5f5722; color:#c0352e; }}

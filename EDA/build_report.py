@@ -80,8 +80,8 @@ function openTab(t, sub) {
 }
 document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => openTab(b.dataset.t));
 document.querySelectorAll('.subbtn').forEach(b => b.onclick = () => openTab(b.dataset.t, b.dataset.s));
-const [h0, h1] = location.hash.slice(1).split('/'); if (h0) openTab(h0, h1);
-window.addEventListener('hashchange', () => { const [a, b] = location.hash.slice(1).split('/'); if (a) openTab(a, b); });
+const [h0, h1] = location.hash.slice(1).split('/'); if (h0 && document.getElementById(h0)?.classList.contains('tab')) openTab(h0, h1);
+window.addEventListener('hashchange', () => { const [a, b] = location.hash.slice(1).split('/'); const p = a && document.getElementById(a); if (p && p.classList.contains('tab')) openTab(a, b); });
 document.querySelectorAll('table.sortable').forEach(tb => tb.querySelectorAll('th').forEach((th, i) => {
   th.onclick = () => {
     const body = tb.tBodies[0], rows = [...body.rows];
