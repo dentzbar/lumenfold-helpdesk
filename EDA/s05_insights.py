@@ -403,3 +403,18 @@ def timeline_strip(focus: pd.DataFrame, label: str) -> str:
                 f"{len(f)} events from {first:%b %d} to {last:%b %d}, against all {len(allc)} conversations in the "
                 f"window ({allc.created_at.min():%b %d} – {allc.created_at.max():%b %d}). Each dot is one conversation, "
                 "coloured by outcome.", ic="calendar")
+
+
+def who_line(focus: pd.DataFrame, who: str) -> str:
+    """'Who is affected' line: the population in words + office split vs the overall split (chi-square)."""
+    from scipy.stats import chisquare
+    from common import load_norm
+    allc = load_norm()
+    base = allc.employee_site.value_counts(normalize=True)
+    obs = focus.employee_site.value_counts().reindex(base.index, fill_value=0)
+    p = chisquare(obs, base * obs.sum()).pvalue
+    split = " · ".join(f"{s} {obs[s] / obs.sum():.0%}" for s in base.index)
+    verdict = "no office stands out" if p > 0.05 else "office mix differs from overall"
+    return (f"<p class='who'><span class='em'>👥</span><span><b>Who is affected:</b> {who} "
+            f"<span class='sub2'>Offices: {split} (overall "
+            + " · ".join(f"{b:.0%}" for b in base) + f"; χ² p = {p:.2f}, {verdict}).</span></span></p>")

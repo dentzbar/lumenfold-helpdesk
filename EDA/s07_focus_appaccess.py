@@ -9,7 +9,7 @@ import pandas as pd
 import plotly.graph_objects as go
 
 from common import Section, card, fig_html, flag, grid, kpis, load_norm, table
-from s05_insights import OUTCOME4, _outcome4, timeline_strip
+from s05_insights import OUTCOME4, _outcome4, timeline_strip, who_line
 from s06_focus_vpn import REPEAT_NOTE, REPEAT_ROW, _chat, _col
 
 SUB = "application_access"
@@ -102,6 +102,15 @@ def _evidence(a: pd.DataFrame) -> str:
 
 
 # ------------------------------------------------------------------ intervention
+def impact(a: pd.DataFrame) -> dict:
+    """Expected failures: 60–90% of pattern A takeovers and 50–90% of pattern B reopens removed."""
+    A, B = a[a.kind == "A"], a[a.kind == "B"]
+    a_tk, b_ro = int(A[T].sum()), int(B[R].sum())
+    cur = int(a["any"].sum())
+    return dict(n=len(a), today=cur, lo=cur - round(0.9 * a_tk + 0.9 * b_ro), hi=cur - round(0.6 * a_tk + 0.5 * b_ro),
+                unit="failures")
+
+
 def _plan(a: pd.DataFrame) -> str:
     A, B = a[a.kind == "A"], a[a.kind == "B"]
     fix = _col("1", "Fix the flow", "integration + agent flow", [
@@ -128,8 +137,8 @@ def _plan(a: pd.DataFrame) -> str:
             ("🧭 Unrelated answers unchanged", "–", "≥ 95%")]
     tbl = "".join(f"<tr><td>{x}</td><td>{y}</td><td><b>{z}</b></td></tr>" for x, y, z in rows)
     a_tk, b_ro, b_tk = int(A[T].sum()), int(B[R].sum()), int(B[T].sum())
-    lo_save, hi_save = round(0.6 * a_tk + 0.5 * b_ro), round(0.9 * a_tk + 0.9 * b_ro)
-    cur = int(a["any"].sum())
+    imp = impact(a)
+    cur, lo_save, hi_save = imp["today"], imp["today"] - imp["hi"], imp["today"] - imp["lo"]
     exp = (f"<div class='plan-col'><div class='plan-h'><span class='num'>3</span><b>Expected metrics</b></div>"
            f"<table class='t mini'><thead><tr><th>metric</th><th>today</th><th>ship gate</th></tr></thead>"
            f"<tbody>{tbl}</tbody></table>"
@@ -189,6 +198,7 @@ def build():
                     f"spread over {a.user_intent.nunique()} apps with no dominant intent. Read across apps, the "
                     f"transcripts show one shared shape: {int(a.approval.sum())} of {n} requests go to an approver, "
                     "and the failures happen <b>after</b> that hand-off."))
+    s.add(who_line(a, "Anyone requesting an app seat or permission, across 16 apps and every office; pattern A hits paid-seat apps (Figma, Salesforce, Datadog, HubSpot)."))
     s.add(kpis([("app access conversations", n), ("failures", f"{fail} · {fail / n:.0%}"),
                 ("apps (intents)", a.user_intent.nunique()), ("routed to an approver", f"{a.approval.mean():.0%}"),
                 ("pattern A · seat/license fail", f"{A['any'].mean():.0%}"), ("pattern B · permission fail", f"{B['any'].mean():.0%}")]))
@@ -218,5 +228,5 @@ def build():
                     "Pattern A fails more than B in each office and in both enrichment versions, so it is not a one-off. "
                     "<b>Sensitive:</b> the pattern split is a keyword rule on the agent's wording; n per cell is small "
                     "(&lt; 20), so treat the per-cell rates as directional. <b>Data note:</b> 25 of 1,000 transcripts "
-                    "(2.5%, 5 here) have employee and agent roles swapped; they are kept as-is.", ic="scale")))
+                    "(2.5%, 5 here) have employee and agent roles swapped; they are kept as-is. <b>Would change the ranking:</b> evidence that seat assignment cannot be automated for these apps (no admin API or licence-pool budget), or that IT already batches the provisioning at negligible cost.", ic="scale")))
     return [s]

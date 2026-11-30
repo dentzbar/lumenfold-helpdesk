@@ -40,9 +40,9 @@ Each item maps to a section of `docs/BRIEF.md`. ✅ done · 🔧 needs a change 
 - [x] ✅ Top 3 identified and argued: VPN on Mac after OS update · application access after approval · Concur inside password_reset.
 - [x] ✅ Validated against transcripts (agent, employee and IT wording), not only labels.
 - [x] ✅ Root cause and intervention type per finding: decision gap → knowledge/flow · integration + flow gap · wrong knowledge.
-- [ ] 🔧 **"Who is affected"** stated explicitly per finding (everyone, one office, one platform). It is only implicit in the robustness tables. Add a one-line "Who" KPI to each section (VPN = Mac only, all offices; Concur = all offices; app access = all).
-- [ ] 🔧 **Robust / sensitive / "would change the ranking"**: present for VPN and Password; app access lacks a "would change the ranking" line.
-- [ ] ❌ **Summary tab (first tab)**: top 3 at a glance (size, outcome today, who, root cause, intervention, expected impact, confidence), why these 3 and not mailbox_access / printing / distribution_list, and the 2 "don't act" items.
+- [x] ✅ **"Who is affected"** stated explicitly per finding (everyone, one office, one platform). It is only implicit in the robustness tables. Add a one-line "Who" KPI to each section (VPN = Mac only, all offices; Concur = all offices; app access = all).
+- [x] ✅ **Robust / sensitive / "would change the ranking"**: present for VPN and Password; app access lacks a "would change the ranking" line.
+- [x] ✅ **Overview tab (first tab, `s11_overview.py`)**: report flow (4 steps with icons and links) + : top 3 at a glance (size, outcome today, who, root cause, intervention, expected impact, confidence), why these 3 and not mailbox_access / printing / distribution_list, and the 2 "don't act" items.
 - [ ] ❌ **Method: how recurring issues were found**: how different descriptions of the same problem were grouped (v1→v2 crosswalk, sub_category_norm × user_intent, transcript rules for patterns, Concur hidden inside password_reset), and how group reliability was judged (intent agreement 100%, version parity p≈0.6, intent determinism, robustness by office/version/month). Add a precision spot-check of the keyword rules (e.g. 20 hand-read per rule).
 - [ ] ❌ **Label trust table** ("decide how far to trust each enrichment field, and show how"): one row per LLM field (category, sub_category, entities, resolution, sentiment, summaries) → check used → verdict (trust / use with care / don't use). Evidence exists in pieces (s02, s03, Concur 32/35 and Slack 8/70 "resolved"); consolidate it, and add resolution vs system facts as a confusion table.
 
@@ -59,7 +59,7 @@ Each item maps to a section of `docs/BRIEF.md`. ✅ done · 🔧 needs a change 
 
 ### 4 · Hand-in and data quality
 - [x] ✅ Script plus rendered output (`EDA/output/eda_report.html`) with a sentence under each chart.
-- [ ] ❌ **Data issues in one place** ("if something looks wrong, say so"): duplicates (41), version break (Jul 11), role swap (25), Slack incident, takeover inflated by IT posting after an employee had already confirmed the fix (VPN, generic reset), and the new **Aug 10–14 volume dip** (2–5 per day vs 10–19, not yet explained).
+- [x] ✅ **Data issues in one place** (Overview table; Aug 8–16 dip checked: mix and outcomes unchanged) ("if something looks wrong, say so"): duplicates (41), version break (Jul 11), role swap (25), Slack incident, takeover inflated by IT posting after an employee had already confirmed the fix (VPN, generic reset), and the new **Aug 10–14 volume dip** (2–5 per day vs 10–19, not yet explained).
 - [ ] ❌ **Tools note** (`docs/TOOLS.md`): Python, pandas, plotly, scipy; Claude Code as assistant; no LLM relabelling (no API key); the eval was designed but not run.
 - [ ] ❌ Root `README.md`: how to run; `data/` (the brief calls it `dataset/`).
 

@@ -23,11 +23,15 @@ import s07_focus_appaccess  # noqa: E402
 import s08_focus_password  # noqa: E402
 import s09_slack_incident  # noqa: E402
 import s10_dont_act  # noqa: E402
+import s11_overview  # noqa: E402
 from common import write_normalized  # noqa: E402
 
 # (tab id, label, Lucide icon, sub-tabs). Each sub-tab = (sub id, label, icon, section modules).
 # Each module's build() returns a Section or a list of Sections.
 TABS = [
+    ("overview", "Overview", "compass", [
+        ("main", "Overview", "compass", [s11_overview]),
+    ]),
     ("processing", "Data Processing", "shield-check", [
         ("bronze", "Bronze (raw data)", "table", [s01_distributions]),
         ("bias", "Integrity & bias", "scale", [s00_data_integrity, s02_version_bias]),
@@ -113,8 +117,9 @@ def render(tabs) -> str:
         for j, (sid, slab, sic, sections) in enumerate(subs):
             seg = "".join(f'<button class="subbtn{" on" if k == j else ""}" data-t="{tid}" data-s="{x[0]}">'
                           f'{icon(x[2])}{x[1]}</button>' for k, x in enumerate(subs))
+            nav = f'<nav><div class="wrap"><div class="seg">{seg}</div></div></nav>' if len(subs) > 1 else ""
             inner += (f'<div class="sub{" on" if j == 0 else ""}" id="{tid}-{sid}">'
-                      f'<nav><div class="wrap"><div class="seg">{seg}</div></div></nav>'
+                      f'{nav}'
                       f'<main>{_toc(sections)}{_body(sections)}</main></div>')
         panes += f'<div class="tab{on}" id="{tid}">{inner}</div>'
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8">

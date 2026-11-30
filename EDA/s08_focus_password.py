@@ -8,7 +8,7 @@ import pandas as pd
 import plotly.graph_objects as go
 
 from common import Section, card, fig_html, flag, grid, kpis, load_norm, table
-from s05_insights import OUTCOME4, _outcome4, timeline_strip
+from s05_insights import OUTCOME4, _outcome4, timeline_strip, who_line
 from s06_focus_vpn import REPEAT_NOTE, REPEAT_ROW, _chat, _col
 
 SUB = "password_reset"
@@ -107,11 +107,20 @@ def _evidence(c: pd.DataFrame) -> str:
 
 
 # ------------------------------------------------------------------ intervention
+def impact(c: pd.DataFrame) -> dict:
+    """Expected Concur failures: 90% recall × Concur-reset success (confirmed share … 100%)."""
+    fail = int(c["any"].sum())
+    s_lo = c[c[T]].it_fix_ok.mean()
+    return dict(n=len(c), today=fail, lo=fail - round(fail * TARGET_RECALL), hi=fail - round(fail * TARGET_RECALL * s_lo),
+                unit="failures")
+
+
 def _plan(c: pd.DataFrame, g: pd.DataFrame) -> str:
     n, fail, tk = len(c), int(c["any"].sum()), int(c[T].sum())
     it = c[c[T]]
     s_lo, s_hi = it.it_fix_ok.mean(), 1.0
-    cut_lo, cut_hi = round(fail * TARGET_RECALL * s_lo), round(fail * TARGET_RECALL * s_hi)
+    imp = impact(c)
+    cut_lo, cut_hi = fail - imp["hi"], fail - imp["lo"]
     fix = _col("1", "Fix the knowledge", "knowledge correction + one action", [
         ("🎯", "<b>Trigger:</b> Concur login / password / “invalid credentials”, in any wording, incl. "
                "“Okta works everywhere else” and “already reset my password”."),
@@ -199,6 +208,7 @@ def build():
                     f"{cn / n:.0%} of the volume but {cf / fail:.0%} of the failures. The LLM label marks "
                     f"{int((c.resolution == 'resolved_by_harmony').sum())} of these {cn} as <i>resolved by Harmony</i>, "
                     "so a label-based dashboard would never show it."))
+    s.add(who_line(c, "Anyone filing expenses in Concur, in every office; Austin is slightly higher but within chance. Generic Okta resets are not affected."))
     s.add(kpis([("password_reset conversations", n), ("failures", f"{fail} · {fail / n:.0%}"),
                 ("Concur conversations", f"{cn} · {cn / n:.0%}"), ("Concur failure", f"{cf / cn:.0%}"),
                 ("agent gave Okta reset", f"{int(c.okta_reset.sum())}/{cn}"),

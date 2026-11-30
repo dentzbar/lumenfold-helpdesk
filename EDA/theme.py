@@ -193,5 +193,27 @@ table.mini .sub {{ display:block; color:var(--slate); font-size:11px; font-weigh
 .impact .pn {{ order:1; font-size:16px; font-weight:700; color:var(--lime); white-space:nowrap; text-align:right; }}
 a {{ color:var(--primary); font-weight:600; text-decoration:none; border-bottom:1px solid currentColor; }}
 .flag a {{ color:var(--lime); }}
+.who {{ display:flex; gap:10px; align-items:flex-start; background:#fff; border:1px solid var(--muted2, #e4e4f4); border-radius:12px; padding:10px 14px; margin:4px 0 14px; font-size:14px; }}
+.who .em {{ font-size:18px; }} .who .sub2 {{ display:block; color:var(--slate); font-size:12px; margin-top:2px; }}
+.ov-flow {{ display:grid; grid-template-columns:1fr 28px 1fr 28px 1fr 28px 1fr; align-items:stretch; gap:6px; margin-top:6px; }}
+.ov-step {{ background:#fff; border-radius:16px; padding:16px; box-shadow:0 1px 3px rgba(25,28,40,.08); display:flex; flex-direction:column; gap:8px; }}
+.ov-top {{ display:flex; justify-content:space-between; align-items:center; }}
+.ov-ic {{ display:inline-flex; background:var(--primary); color:#fff; border-radius:10px; padding:7px; }} .ov-ic svg {{ width:22px; height:22px; stroke:#fff; }}
+.ov-n {{ font-size:28px; font-weight:600; color:var(--muted2, #d7e0f8); }}
+.ov-name {{ font-size:17px; font-weight:600; }} .ov-q {{ color:var(--slate); font-style:italic; font-size:13px; }}
+.ov-res {{ font-size:13px; margin:auto 0 0; }}
+.ov-arr {{ display:flex; align-items:center; justify-content:center; font-size:22px; color:var(--primary); font-weight:700; }}
+.chips {{ display:flex; flex-wrap:wrap; gap:4px; }} .chip {{ display:inline-block; font-size:11px; background:var(--tint, #f3f3ff); color:var(--primary); border-radius:999px; padding:2px 8px; font-weight:600; }}
+.chip.dark {{ background:var(--navy); color:var(--lime); }}
+.ov-rules {{ display:flex; flex-wrap:wrap; gap:8px 18px; margin-top:14px; font-size:13px; background:#fff; border-radius:12px; padding:10px 14px; }}
+.ov-cards {{ display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }}
+.ov-card {{ background:#fff; border-radius:16px; padding:16px; box-shadow:0 1px 3px rgba(25,28,40,.08); display:flex; flex-direction:column; gap:8px; }}
+.ov-card-h {{ display:flex; gap:8px; align-items:center; font-size:15px; border-bottom:1px solid #ececf6; padding-bottom:8px; }}
+.ov-kv {{ display:grid; grid-template-columns:104px 1fr; gap:8px; font-size:13px; }} .ov-kv > span {{ color:var(--slate); }} .ov-kv b {{ font-weight:500; }}
+.ov-imp {{ display:flex; justify-content:space-between; align-items:baseline; background:var(--navy); border-radius:10px; padding:8px 12px; }}
+.ov-imp span {{ color:#e6e5ff; font-size:12px; }} .ov-imp b {{ color:var(--lime); font-size:16px; }}
+.ov-dont {{ display:grid; grid-template-columns:1fr 1fr; gap:14px; }}
+.ov-d {{ display:flex; gap:12px; background:#fff; border-radius:14px; padding:14px; box-shadow:0 1px 3px rgba(25,28,40,.08); }} .ov-d p {{ margin:4px 0 0; font-size:13px; color:var(--slate); }}
+@media (max-width:900px) {{ .ov-flow {{ grid-template-columns:1fr; }} .ov-arr {{ transform:rotate(90deg); }} .ov-cards, .ov-dont {{ grid-template-columns:1fr; }} }}
 footer {{ text-align:center; color:var(--slate); font-size:12px; padding:24px 16px; }}
 """

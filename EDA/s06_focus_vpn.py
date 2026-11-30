@@ -9,7 +9,7 @@ import pandas as pd
 import plotly.graph_objects as go
 
 from common import Section, card, fig_html, flag, grid, kpis, load_norm, table
-from s05_insights import OUTCOME4, _outcome4, timeline_strip
+from s05_insights import OUTCOME4, _outcome4, timeline_strip, who_line
 
 SUB = "vpn"
 MAC = "Restore VPN connectivity on a Mac after an OS update"
@@ -171,13 +171,25 @@ def _col(num: str, title: str, tag: str, items) -> str:
             f"<ul class='plan'>{lis}</ul><span class='tag'>{tag}</span></div>")
 
 
-def _plan(m: pd.DataFrame) -> str:
-    mn, mtk = len(m), int(m.human_takeover.sum())
+def impact(m: pd.DataFrame) -> dict:
+    """Expected takeovers on the Mac-after-update intent: 90% recall × self-fix success (lower/upper bound)."""
     st = m[m.agent_steps]
     ok = int(st.path.eq("employee confirmed fix").sum())
     s_lo = ok / len(st)                                            # only confirmed fixes count
     s_hi = ok / int(st.path.isin(["employee confirmed fix", "no confirmation"]).sum())  # IT-first cases unknown
-    tk_hi, tk_lo = mn * (1 - TARGET_RECALL * s_lo), mn * (1 - TARGET_RECALL * s_hi)
+    mn = len(m)
+    return dict(n=mn, today=int(m.human_takeover.sum()), lo=mn * (1 - TARGET_RECALL * s_hi),
+                hi=mn * (1 - TARGET_RECALL * s_lo), unit="takeovers")
+
+
+def _plan(m: pd.DataFrame) -> str:
+    mn, mtk = len(m), int(m.human_takeover.sum())
+    st = m[m.agent_steps]
+    ok = int(st.path.eq("employee confirmed fix").sum())
+    imp = impact(m)
+    tk_lo, tk_hi = imp["lo"], imp["hi"]
+    s_lo = ok / len(st)
+    s_hi = ok / int(st.path.isin(["employee confirmed fix", "no confirmation"]).sum())
     fix = _col("1", "Fix the knowledge", "knowledge correction · IT KB owner", [
         ("🎯", "<b>Trigger:</b> VPN / GlobalProtect / Palo Alto fails <i>after a macOS update</i>, in any wording."),
         ("🛠️", "<b>First answer = self-fix:</b> Privacy &amp; Security → Allow Palo Alto → reinstall GlobalProtect "
@@ -234,6 +246,7 @@ def build():
                     f"{mtk} of those takeovers ({mtk / tk:.0%}) come from one intent, <i>{MAC}</i>. Everything below is "
                     "read from the transcript text (what the agent, the employee and IT actually wrote), not from "
                     "the LLM labels."))
+    s.add(who_line(m, "Mac users after a macOS update, in every office and mostly on Slack. Windows users and other VPN issues are not part of it."))
     s.add(kpis([("vpn conversations", n), ("takeovers", f"{tk} · {tk / n:.0%}"),
                 ("Mac after OS update", f"{mn} · {mtk} takeovers"),
                 ("agent gives no fix", f"{no_fix / mn:.0%}"),
