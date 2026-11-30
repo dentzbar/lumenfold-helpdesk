@@ -60,8 +60,8 @@ Each item maps to a section of `docs/BRIEF.md`. ✅ done · 🔧 needs a change 
 ### 4 · Hand-in and data quality
 - [x] ✅ Script plus rendered output (`EDA/output/eda_report.html`) with a sentence under each chart.
 - [x] ✅ **Data issues in one place** (Overview table; Aug 8–16 dip checked: topic mix differs, takeover similar, cause unknown; kept) ("if something looks wrong, say so"): duplicates (41), version break (Jul 11), role swap (25), Slack incident, takeover inflated by IT posting after an employee had already confirmed the fix (VPN, generic reset), and the new **Aug 10–14 volume dip** (2–5 per day vs 10–19, not yet explained).
-- [ ] ❌ **Tools note** (`docs/TOOLS.md`): Python, pandas, plotly, scipy; Claude Code as assistant; no LLM relabelling (no API key); the eval was designed but not run.
-- [ ] ❌ Root `README.md`: how to run; `data/` (the brief calls it `dataset/`).
+- [x] ✅ **Tools note** (`docs/TOOLS.md`): Python, pandas, plotly, scipy; Claude Code as assistant; no LLM relabelling (no API key); the eval was designed but not run.
+- [x] ✅ Root `README.md`: how to run; `data/` (the brief calls it `dataset/`).
 
 ## Plot choices in s01 (alternatives to consider)
 
