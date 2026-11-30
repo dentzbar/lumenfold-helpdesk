@@ -30,19 +30,38 @@ Add a step: create `sNN_<name>.py` with `build() -> Section | list[Section]`, th
 - [x] **Focused analysis › 3 · Password reset** (`s08_focus_password.py`): Concur is 19% of volume but 63% of failures (31/35 fail). The agent gives the Okta reset in 35/35; IT says "separate login" in 23/23; the LLM labels 32/35 "resolved". Still happening on Aug 28. Intervention: knowledge correction plus a Concur reset; the eval checks that generic resets are unchanged.
 - [x] **Not worth acting on #2 · Generic-reset takeovers** (in s08): 9 of 150; the agent's reset is right (12% fail), and IT duplicates a finished step (5/9 after the employee had already confirmed).
 - [x] **Insights › Slack incident** (`s09_slack_incident.py`): Jul 20–24 burst proven to be a Slack-side vendor incident (burst p≈1e-59; added load; all 3 offices; every Slack app; IT confirms status.slack.com). Watch-out: the agent had no incident mode, naming the incident in only 15/70 chats (no learning across the 5 days) and opening 51 tickets. Feeds the design doc: burst detection → broadcast answer + parent ticket.
-- [ ] **Focused analysis › 4:** mailbox_access.
-- [ ] **Drill-down:** category → sub_category → intent (Sankey + table) for the top-right candidates.
-- [ ] **s04 Overview:** volume over time, channel, office, department; outcomes from ticket facts (takeover, reopen, ticket created).
-- [ ] **s05 Label trust:** LLM `resolution` vs ticket facts; `sentiment` vs feedback; differences by version; hand-check about 30 transcripts.
-- [ ] **s06 Unified topics:** map v1.1.0 and v2.0.0 categories to one taxonomy; cluster by request, symptom and entities; check stability across versions and with a random spot-check.
-- [ ] **s07 Failure hotspots:** per topic: takeover, reopen and thumbs-down rates by office and channel; rank by size × failure rate, with CIs.
-- [ ] **s08 Root cause:** read transcripts of the top candidates; classify the cause (missing or wrong knowledge, decision logic, integration, one-off incident).
-- [ ] **s09 Don't act:** two patterns that look important but aren't.
+- [~] **Superseded early plan items** (done under other names): Overview → Bronze/Silver; Unified topics → Normalization; Failure hotspots → Insights; Root cause → Focused analysis; Don't act → items below. Drill-down → Sankeys in Insights. mailbox_access focus: dropped (top 3 done), mentioned in the summary instead.
 
-## Investigation directions (later)
+## Brief coverage review (2026-11-30)
 
-- [ ] What happened in the week of Jul 20?
-- [ ] What happened in the week of Aug 10?
+Each item maps to a section of `docs/BRIEF.md`. ✅ done · 🔧 needs a change · ❌ missing.
+
+### 1 · Top-three opportunities (main task)
+- [x] ✅ Top 3 identified and argued: VPN on Mac after OS update · application access after approval · Concur inside password_reset.
+- [x] ✅ Validated against transcripts (agent, employee and IT wording), not only labels.
+- [x] ✅ Root cause and intervention type per finding: decision gap → knowledge/flow · integration + flow gap · wrong knowledge.
+- [ ] 🔧 **"Who is affected"** stated explicitly per finding (everyone, one office, one platform). It is only implicit in the robustness tables. Add a one-line "Who" KPI to each section (VPN = Mac only, all offices; Concur = all offices; app access = all).
+- [ ] 🔧 **Robust / sensitive / "would change the ranking"**: present for VPN and Password; app access lacks a "would change the ranking" line.
+- [ ] ❌ **Summary tab (first tab)**: top 3 at a glance (size, outcome today, who, root cause, intervention, expected impact, confidence), why these 3 and not mailbox_access / printing / distribution_list, and the 2 "don't act" items.
+- [ ] ❌ **Method: how recurring issues were found**: how different descriptions of the same problem were grouped (v1→v2 crosswalk, sub_category_norm × user_intent, transcript rules for patterns, Concur hidden inside password_reset), and how group reliability was judged (intent agreement 100%, version parity p≈0.6, intent determinism, robustness by office/version/month). Add a precision spot-check of the keyword rules (e.g. 20 hand-read per rule).
+- [ ] ❌ **Label trust table** ("decide how far to trust each enrichment field, and show how"): one row per LLM field (category, sub_category, entities, resolution, sentiment, summaries) → check used → verdict (trust / use with care / don't use). Evidence exists in pieces (s02, s03, Concur 32/35 and Slack 8/70 "resolved"); consolidate it, and add resolution vs system facts as a confusion table.
+
+### 2 · Two patterns not to act on
+- [x] ✅ Two found, with numbers and transcripts: pattern B takeovers (s07) · generic-reset takeovers (s08).
+- [ ] 🔧 **Strength check**: the brief asks for patterns that *look important at first*. Ours are modest (13 and 9 takeovers). Stronger candidates: **Slack incident** (largest spike, one-off; already proven in s09) and **mailbox_access / distribution_list** (highest failure, possibly by design). Decide which two to headline; keep the others as supporting notes.
+- [ ] ❌ A single **"Don't act"** place (in the Summary tab) linking both, so the reader finds them.
+
+### 3 · Continuous-process design (1–2 pages, Markdown)
+- [ ] ❌ `docs/DESIGN.md`, focused on the three hard parts and their trade-offs:
+  - Detection when labels are unreliable: system-fact outcomes, transcript rules, intent-level hot spots, burst detection / incident mode, enrichment-version monitoring.
+  - LLM vs human: LLM groups conversations, proposes candidates, drafts KB changes and eval sets; humans confirm the root cause and approve changes; regular label spot-checks.
+  - Measuring impact: offline eval gate (recall, repeatability with 95% CI, no-bias set), then pre/post with control intents (difference-in-differences), excluding incidents and version changes, guardrails on reopen.
+
+### 4 · Hand-in and data quality
+- [x] ✅ Script plus rendered output (`EDA/output/eda_report.html`) with a sentence under each chart.
+- [ ] ❌ **Data issues in one place** ("if something looks wrong, say so"): duplicates (41), version break (Jul 11), role swap (25), Slack incident, takeover inflated by IT posting after an employee had already confirmed the fix (VPN, generic reset), and the new **Aug 10–14 volume dip** (2–5 per day vs 10–19, not yet explained).
+- [ ] ❌ **Tools note** (`docs/TOOLS.md`): Python, pandas, plotly, scipy; Claude Code as assistant; no LLM relabelling (no API key); the eval was designed but not run.
+- [ ] ❌ Root `README.md`: how to run; `data/` (the brief calls it `dataset/`).
 
 ## Plot choices in s01 (alternatives to consider)
 
