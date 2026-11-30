@@ -43,7 +43,7 @@ TABS = [
         ("slack", "Slack incident", "activity", [s09_slack_incident]),
         ("dontact", "Don't act", "circle-slash", [s10_dont_act]),
     ]),
-    ("focus", "Focused analysis", "target", [
+    ("focus", "Top 3 opportunities", "target", [
         ("vpn", "1 · VPN", "network", [s06_focus_vpn]),
         ("appaccess", "2 · Application access", "user-check", [s07_focus_appaccess]),
         ("password", "3 · Password reset", "key-round", [s08_focus_password]),

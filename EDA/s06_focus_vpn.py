@@ -1,4 +1,4 @@
-"""Focused analysis › 1 · VPN: why most VPN conversations end in a human takeover.
+"""Top 3 opportunities › 1 · VPN: why most VPN conversations end in a human takeover.
 
 All agent / employee / IT behaviour is read from the transcript text (not from LLM enrichment labels).
 """

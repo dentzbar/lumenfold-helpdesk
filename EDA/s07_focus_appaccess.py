@@ -1,4 +1,4 @@
-"""Focused analysis › 2 · Application access: sparse intents, two shared failure patterns.
+"""Top 3 opportunities › 2 · Application access: sparse intents, two shared failure patterns.
 
 Patterns are read from the transcript text (agent / employee / IT operator turns), not from LLM labels.
 """

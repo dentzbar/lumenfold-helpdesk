@@ -19,7 +19,7 @@ STEPS = [
     ("lightbulb", "Insights", "insights/freq", "Where do failures concentrate?",
      ["Frequency vs failure", "Slack incident", "Don't act"],
      "Sub-categories ranked by system-fact failures; one vendor outage proven; two traps set aside."),
-    ("target", "Focused analysis", "focus/vpn", "Why do they fail, and what fixes it?",
+    ("target", "Top 3 opportunities", "focus/vpn", "Why do they fail, and what fixes it?",
      ["1 · VPN", "2 · Application access", "3 · Password reset"],
      "Transcript evidence → root cause → intervention → evaluation gate → expected metrics."),
     ("file-text", "Continuous process", None, "How does this run every week?",

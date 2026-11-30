@@ -1,4 +1,4 @@
-"""Focused analysis › 3 · Password reset: Concur is hidden inside a healthy sub-category.
+"""Top 3 opportunities › 3 · Password reset: Concur is hidden inside a healthy sub-category.
 
 Agent / employee / IT behaviour is read from the transcript text, not from LLM enrichment labels.
 """
