@@ -228,12 +228,12 @@ def build():
                     f"{mtk} of those takeovers ({mtk / tk:.0%}) come from one intent, <i>{MAC}</i>. Everything below is "
                     "read from the transcript text (what the agent, the employee and IT actually wrote), not from "
                     "the LLM labels."))
-    s.add(timeline_strip(m, "Mac after OS update"))
     s.add(kpis([("vpn conversations", n), ("takeovers", f"{tk} · {tk / n:.0%}"),
                 ("Mac after OS update", f"{mn} · {mtk} takeovers"),
                 ("agent gives no fix", f"{no_fix / mn:.0%}"),
                 ("IT applies the same fix", f"{m[m.human_takeover].it_same_fix.mean():.0%}"),
                 ("median wait for IT", f"{m.min_to_it.median():.0f} min")]))
+    s.add(timeline_strip(m, "Mac after OS update"))
 
     s.add(grid(
         card("Where the takeovers are", fig_html(_intent_bars(v), 260),

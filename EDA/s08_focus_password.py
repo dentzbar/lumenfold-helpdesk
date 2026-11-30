@@ -199,11 +199,11 @@ def build():
                     f"{cn / n:.0%} of the volume but {cf / fail:.0%} of the failures. The LLM label marks "
                     f"{int((c.resolution == 'resolved_by_harmony').sum())} of these {cn} as <i>resolved by Harmony</i>, "
                     "so a label-based dashboard would never show it."))
-    s.add(timeline_strip(c, "Concur login"))
     s.add(kpis([("password_reset conversations", n), ("failures", f"{fail} · {fail / n:.0%}"),
                 ("Concur conversations", f"{cn} · {cn / n:.0%}"), ("Concur failure", f"{cf / cn:.0%}"),
                 ("agent gave Okta reset", f"{int(c.okta_reset.sum())}/{cn}"),
                 ("IT: “separate login”", f"{int(it.it_separate.sum())}/{len(it)}")]))
+    s.add(timeline_strip(c, "Concur login"))
     s.add(grid(
         card("One intent carries the failures", fig_html(_intent_bars(p), 260),
              f"Concur: {cf}/{cn} fail ({cf / cn:.0%}). Generic reset: {int(g['any'].sum())}/{len(g)} "

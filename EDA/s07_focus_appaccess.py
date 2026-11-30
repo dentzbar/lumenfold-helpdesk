@@ -188,10 +188,10 @@ def build():
                     f"spread over {a.user_intent.nunique()} apps with no dominant intent. Read across apps, the "
                     f"transcripts show one shared shape: {int(a.approval.sum())} of {n} requests go to an approver, "
                     "and the failures happen <b>after</b> that hand-off."))
-    s.add(timeline_strip(a, "application_access"))
     s.add(kpis([("app access conversations", n), ("failures", f"{fail} · {fail / n:.0%}"),
                 ("apps (intents)", a.user_intent.nunique()), ("routed to an approver", f"{a.approval.mean():.0%}"),
                 ("pattern A · seat/license fail", f"{A['any'].mean():.0%}"), ("pattern B · permission fail", f"{B['any'].mean():.0%}")]))
+    s.add(timeline_strip(a, "application_access"))
     s.add(grid(
         card("Sparse intents…", fig_html(_intent_bars(a), 430),
              "16 apps, mostly fewer than 10 conversations each. Only Figma is big enough to stand out on its own.",
