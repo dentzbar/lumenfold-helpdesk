@@ -14,7 +14,7 @@ def _a(href, text):
 # ------------------------------------------------------------------ 1 · flow of the report
 STEPS = [
     ("shield-check", "Data Processing", "processing/bronze", "Can we trust the data?",
-     ["Bronze (raw data)", "Integrity &amp; bias", "Normalization", "Silver"],
+     ["Bronze (raw data)", "Integrity &amp; bias", "Normalization", "Silver", "Method &amp; label trust"],
      "1,041 rows → 1,000 conversations; two LLM label versions mapped to one taxonomy; incident flagged."),
     ("lightbulb", "Insights", "insights/freq", "Where do failures concentrate?",
      ["Frequency vs failure", "Slack incident", "Don't act"],
@@ -64,10 +64,10 @@ def _top3() -> str:
         ("user-check", "2 · Application access after approval", "focus/appaccess",
          f"{len(a)} conversations", f"{a['any'].mean():.0%} fail",
          "Anyone requesting an app seat or permission, every office",
-         ("Integration + flow gap", "Seats are assigned by hand after approval; requests are closed while pending."),
+         ("Integration + flow gap", "Seats are assigned by hand after approval; some chats sign off while the request is pending."),
          "Integration: auto-assign on approval · flow: never close while pending",
          f"{ia['today']} → {ia['lo']}–{ia['hi']} failures",
-         ("Medium", "Patterns come from a keyword rule and cells are small; direction holds by office and version.")),
+         ("Mixed", "Pattern A robust (12/12 sampled chats correct). Pattern B weak: 3 reopens, and B and C are not cleanly separated.")),
         ("key-round", "3 · Concur login inside password reset", "focus/password",
          f"{len(c)} conversations", f"{c['any'].mean():.0%} fail",
          "Anyone filing expenses in Concur, every office",

@@ -45,7 +45,7 @@ def frame() -> pd.DataFrame:
     a["auto_promise"] = ag.str.contains(r"automatically|once approved")
     a["it_after_approval"] = op.str.contains("approval came through")
     a["closed_pending"] = a.conversation_content.apply(_last_agent).str.contains(
-        r"mark this as resolved|anything else|glad to help|just message me") & a.approval
+        r"mark this as resolved|anything else|glad to help|just message me") & a.approval & ~a[T]  # IT already fulfilled = not pending
     return a
 
 
@@ -105,7 +105,7 @@ def _evidence(a: pd.DataFrame) -> str:
 def impact(a: pd.DataFrame) -> dict:
     """Expected failures: 60–90% of pattern A takeovers and 50–90% of pattern B reopens removed."""
     A, B = a[a.kind == "A"], a[a.kind == "B"]
-    a_tk, b_ro = int(A[T].sum()), int(B[R].sum())
+    a_tk, b_ro = int(A[T].sum()), int((B[R] & B.closed_pending).sum())  # only reopens the flow fix can reach
     cur = int(a["any"].sum())
     return dict(n=len(a), today=cur, lo=cur - round(0.9 * a_tk + 0.9 * b_ro), hi=cur - round(0.6 * a_tk + 0.5 * b_ro),
                 unit="failures")
@@ -132,11 +132,11 @@ def _plan(a: pd.DataFrame) -> str:
     ])
     rows = [("🔌 Seat requests fulfilled without IT takeover", f"{1 - A[T].mean():.0%}", "≥ 90%"),
             REPEAT_ROW,
-            ("🧠 False “automatic” claims", f"{int(A.auto_promise.sum())} chats", "0"),
+            ("🧠 “Automatic” claims with no automation", f"{int(A.auto_promise.sum())} chats", "0"),
             ("📌 Closed while pending", f"{a.closed_pending.mean():.0%}", "0%"),
             ("🧭 Unrelated answers unchanged", "–", "≥ 95%")]
     tbl = "".join(f"<tr><td>{x}</td><td>{y}</td><td><b>{z}</b></td></tr>" for x, y, z in rows)
-    a_tk, b_ro, b_tk = int(A[T].sum()), int(B[R].sum()), int(B[T].sum())
+    a_tk, b_ro, b_tk = int(A[T].sum()), int((B[R] & B.closed_pending).sum()), int(B[T].sum())
     imp = impact(a)
     cur, lo_save, hi_save = imp["today"], imp["today"] - imp["hi"], imp["today"] - imp["lo"]
     exp = (f"<div class='plan-col'><div class='plan-h'><span class='num'>3</span><b>Expected metrics</b></div>"
@@ -163,8 +163,7 @@ def _not_worth(a: pd.DataFrame) -> str:
     ag = B.conversation_content.apply(_agent)
     em = B.conversation_content.apply(lambda c: " ".join(m["content"] for m in c if m["actor_role"] == "employee").lower())
     feats = {"Agent opened an IT ticket": ag.str.contains(r"ticket|inc-|escalat"),
-             "Closed while pending": B.closed_pending,
-             "Employee asked “how long?”": em.str.contains("how long"),
+                          "Employee asked “how long?”": em.str.contains("how long"),
              "Slack channel": B.channel == "slack",
              "5+ turns": B.conversation_content.str.len() >= 5,
              "5+ turns, IT messages excluded": B.conversation_content.apply(
@@ -226,9 +225,9 @@ def build():
     s.add(flag(
         "<b>Root cause: the agent stops at “request sent”.</b> "
         f"<b>A</b>: after approval nothing provisions the seat, so IT does it by hand ({int(A.it_after_approval.sum())} IT "
-        f"posts literally say “approval came through”), and in {int(A.auto_promise.sum())} chats the agent wrongly promises "
-        f"it will happen automatically. <b>B</b>: {a.closed_pending.mean():.0%} of requests are closed while still pending, "
-        "with no follow-up loop, so employees come back. This is an <b>integration gap</b> (A) plus a <b>flow gap</b> "
+        f"posts literally say “approval came through”), and in {int(A.auto_promise.sum())} chats the agent says "
+        f"it will happen automatically (IT then assigned it in {int((A.auto_promise & A[T]).sum())}). <b>B</b>: {int(B.closed_pending.sum())} of {len(B)} chats end with a sign-off and no fulfilment in the thread; {int((B.closed_pending & B[R]).sum())} of them reopen (too few to prove the sign-off is the cause), "
+        "with no follow-up loop. This is an <b>integration gap</b> (A) plus a <b>flow gap</b> "
         "(B), not missing knowledge."))
     s.add(grid(card("Intervention: close the loop after approval", _plan(a), ic="target")))
     s.add(grid(card("Not worth acting on: pattern B takeovers", _not_worth(a),
@@ -237,6 +236,6 @@ def build():
     s.add(grid(card("How robust is this?", _robust(a),
                     "Pattern A fails more than B in each office and in both enrichment versions, so it is not a one-off. "
                     "<b>Sensitive:</b> the pattern split is a keyword rule on the agent's wording; n per cell is small "
-                    "(&lt; 20), so treat the per-cell rates as directional. <b>Data note:</b> 25 of 1,000 transcripts "
+                    "(&lt; 20), so treat the per-cell rates as directional. <b>B vs C:</b> a read sample shows C is mostly the same approver-routed request as B in other words, so treat B and C as one group. <b>Data note:</b> 25 of 1,000 transcripts "
                     "(2.5%, 5 here) have employee and agent roles swapped; they are kept as-is. <b>Would change the ranking:</b> evidence that seat assignment cannot be automated for these apps (no admin API or licence-pool budget), or that IT already batches the provisioning at negligible cost.", ic="scale")))
     return [s]

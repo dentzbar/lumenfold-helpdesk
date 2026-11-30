@@ -24,6 +24,7 @@ import s08_focus_password  # noqa: E402
 import s09_slack_incident  # noqa: E402
 import s10_dont_act  # noqa: E402
 import s11_overview  # noqa: E402
+import s12_method  # noqa: E402
 from common import write_normalized  # noqa: E402
 
 # (tab id, label, Lucide icon, sub-tabs). Each sub-tab = (sub id, label, icon, section modules).
@@ -37,6 +38,7 @@ TABS = [
         ("bias", "Integrity & bias", "scale", [s00_data_integrity, s02_version_bias]),
         ("norm", "Normalization", "wand-sparkles", [s03_normalization]),
         ("silver", "Silver", "layers", [s04_silver]),
+        ("method", "Method & label trust", "list-checks", [s12_method]),
     ]),
     ("insights", "Insights", "lightbulb", [
         ("freq", "Frequency vs failure", "crosshair", [s05_insights]),

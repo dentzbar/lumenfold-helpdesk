@@ -43,8 +43,8 @@ Each item maps to a section of `docs/BRIEF.md`. ✅ done · 🔧 needs a change 
 - [x] ✅ **"Who is affected"** stated explicitly per finding (everyone, one office, one platform). It is only implicit in the robustness tables. Add a one-line "Who" KPI to each section (VPN = Mac only, all offices; Concur = all offices; app access = all).
 - [x] ✅ **Robust / sensitive / "would change the ranking"**: present for VPN and Password; app access lacks a "would change the ranking" line.
 - [x] ✅ **Overview tab (first tab, `s11_overview.py`)**: report flow (4 steps with icons and links) + : top 3 at a glance (size, outcome today, who, root cause, intervention, expected impact, confidence), why these 3 and not mailbox_access / printing / distribution_list, and the 2 "don't act" items.
-- [ ] ❌ **Method: how recurring issues were found**: how different descriptions of the same problem were grouped (v1→v2 crosswalk, sub_category_norm × user_intent, transcript rules for patterns, Concur hidden inside password_reset), and how group reliability was judged (intent agreement 100%, version parity p≈0.6, intent determinism, robustness by office/version/month). Add a precision spot-check of the keyword rules (e.g. 20 hand-read per rule).
-- [ ] ❌ **Label trust table** ("decide how far to trust each enrichment field, and show how"): one row per LLM field (category, sub_category, entities, resolution, sentiment, summaries) → check used → verdict (trust / use with care / don't use). Evidence exists in pieces (s02, s03, Concur 32/35 and Slack 8/70 "resolved"); consolidate it, and add resolution vs system facts as a confusion table.
+- [x] ✅ **Method: how recurring issues were found**: how different descriptions of the same problem were grouped (v1→v2 crosswalk, sub_category_norm × user_intent, transcript rules for patterns, Concur hidden inside password_reset), and how group reliability was judged (intent agreement 100%, version parity p≈0.6, intent determinism, robustness by office/version/month). Add a precision spot-check of the keyword rules (e.g. 20 hand-read per rule).
+- [x] ✅ **Label trust table** ("decide how far to trust each enrichment field, and show how"): one row per LLM field (category, sub_category, entities, resolution, sentiment, summaries) → check used → verdict (trust / use with care / don't use). Evidence exists in pieces (s02, s03, Concur 32/35 and Slack 8/70 "resolved"); consolidate it, and add resolution vs system facts as a confusion table.
 
 ### 2 · Two patterns not to act on
 - [x] ✅ **Headliners** in Insights › Don't act (`s10_dont_act.py`): (1) the **Slack notifications spike**: the largest burst, but a one-off vendor outage, so no KB or integration change; its lesson (incident mode) goes to the design doc. (2) **mailbox_access + distribution_list**: 82% / 92% takeover, but the takeover is the designed manager-approval + IT step; the agent does its part (96–100%), reopen 4%. Would change our mind: large IT time per ticket → automate Exchange delegation.
@@ -52,7 +52,7 @@ Each item maps to a section of `docs/BRIEF.md`. ✅ done · 🔧 needs a change 
 - [x] ✅ In-report links switch tabs (`hashchange`).
 
 ### 3 · Continuous-process design (1–2 pages, Markdown)
-- [ ] ❌ `docs/DESIGN.md`, focused on the three hard parts and their trade-offs:
+- [x] ✅ `docs/DESIGN.md`, focused on the three hard parts and their trade-offs:
   - Detection when labels are unreliable: system-fact outcomes, transcript rules, intent-level hot spots, burst detection / incident mode, enrichment-version monitoring.
   - LLM vs human: LLM groups conversations, proposes candidates, drafts KB changes and eval sets; humans confirm the root cause and approve changes; regular label spot-checks.
   - Measuring impact: offline eval gate (recall, repeatability with 95% CI, no-bias set), then pre/post with control intents (difference-in-differences), excluding incidents and version changes, guardrails on reopen.
