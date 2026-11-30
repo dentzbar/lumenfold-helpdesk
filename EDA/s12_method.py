@@ -40,7 +40,7 @@ def _trust(d, bad, n) -> str:
          "outcome, read separately from takeover"),
         ("<b>category / sub_category</b>", "LLM", "v1 and v2 taxonomies differ; after mapping, no version difference (p ≈ 0.6). "
          "Concur is hidden inside password_reset", BADGE["care"], "only *_norm, always split by intent"),
-        ("<b>user_intent</b>", "LLM", f"{d.user_intent.nunique()} values, same in both versions; hand reading found 2 clear "
+        ("<b>user_intent</b>", "LLM", f"{d.user_intent.nunique()} values, 50 appear in both versions; hand reading found 2 clear "
          "mismatches (a Zscaler chat under Jira, a lockout under Slack)", BADGE["care"], "grouping unit, confirmed in transcripts"),
         ("<b>resolution</b>", "LLM", f"{bad}/{n} ({bad / n:.0%}) “resolved by Harmony” were taken over or reopened; "
          f"“escalated” = ticket created in {int(esc.ticket_created.sum())}/{len(esc)}, but IT appears in {int(esc[T].sum())}",
@@ -67,7 +67,7 @@ def build():
                      f"{bad} of {n} conversations labelled “resolved by Harmony” ({bad / n:.0%}) were taken over by IT or "
                      "reopened within 7 days.", ic="chart-column")))
     s1.add(grid(card("Verdict per field", _trust(d, bad, n),
-                     "System facts and transcripts decide; LLM labels only help find where to look.", ic="shield-check")))
+                     "System facts and transcripts decide the findings. LLM fields group conversations and flag the incident, which the transcripts then confirm.", ic="shield-check")))
     s2 = Section("method", "How recurring issues were found and checked", icon="layers", lede=(
         "From different wordings of the same problem to groups we are willing to act on."))
     s2.add(grid(card("Steps", _tbl(["step", "what we did", "why the group is reliable (or not)"], [
