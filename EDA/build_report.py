@@ -144,7 +144,7 @@ def render(tabs) -> str:
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
 <style>{theme.CSS}</style>
 <script>{get_plotlyjs()}</script></head><body>
-<header><div class="wrap"><div class="brand">{logo()}<span class="by">helpdesk agent · take-home analysis</span></div><h1>Where should the helpdesk agent <span>improve</span>?</h1>
+<header><div class="wrap"><div class="brand">{logo()}<span class="by">Take-home analysis by <b>Iftach Danciger</b> · <a href="mailto:dentzbar@gmail.com">dentzbar@gmail.com</a> · prepared for Harmony</span></div><h1>Where should the helpdesk agent <span>improve</span>?</h1>
 <p>Exploratory analysis of 90 days of Lumenfold helpdesk conversations, checking LLM enrichment labels against the transcripts.</p></div></header>
 <div class="tabs"><div class="wrap">{buttons}</div></div>
 {panes}

@@ -193,6 +193,7 @@ table.mini .sub {{ display:block; color:var(--slate); font-size:11px; font-weigh
 .impact .pn {{ order:1; font-size:16px; font-weight:700; color:var(--lime); white-space:nowrap; text-align:right; }}
 a {{ color:var(--primary); font-weight:600; text-decoration:none; border-bottom:1px solid currentColor; }}
 .flag a {{ color:var(--lime); }}
+.by b {{ color:#fff; font-weight:600; }} .by a {{ color:inherit; font-weight:400; }}
 .who {{ display:flex; gap:10px; align-items:flex-start; background:#fff; border:1px solid var(--muted2, #e4e4f4); border-radius:12px; padding:10px 14px; margin:4px 0 14px; font-size:14px; }}
 .who .em {{ font-size:18px; }} .who .sub2 {{ display:block; color:var(--slate); font-size:12px; margin-top:2px; }}
 .loop {{ list-style:none; padding:0; margin:6px 0; display:grid; grid-template-columns:repeat(8,1fr); gap:18px; }}
