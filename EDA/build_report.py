@@ -19,7 +19,7 @@ import s03_normalization  # noqa: E402
 import s04_silver  # noqa: E402
 import s05_insights  # noqa: E402
 import s06_focus_vpn  # noqa: E402
-import s07_focus_appaccess  # noqa: E402
+import s07_focus_printing  # noqa: E402
 import s08_focus_password  # noqa: E402
 import s09_slack_incident  # noqa: E402
 import s10_dont_act  # noqa: E402
@@ -48,7 +48,7 @@ TABS = [
     ]),
     ("focus", "Top 3 opportunities", "target", [
         ("vpn", "1 · VPN", "network", [s06_focus_vpn]),
-        ("appaccess", "2 · Application access", "user-check", [s07_focus_appaccess]),
+        ("printing", "2 · Printing", "printer", [s07_focus_printing]),
         ("password", "3 · Password reset", "key-round", [s08_focus_password]),
     ]),
     ("process", "Continuous process", "refresh-cw", [

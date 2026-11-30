@@ -20,7 +20,8 @@ while 31 of 35 failed.
 - **Separate incidents.** A burst of one intent across offices opens an incident: one answer, one parent ticket, and
   exclusion from trends. The July Slack outage produced 70 chats; the agent named it, before IT did, in 11.
 - **Validate before anyone works on it.** A candidate needs recurrence across several weeks, a transcript sample that
-  confirms the cause, and a check that the "failure" is not the designed process (shared mailbox: 82% takeover, by design).
+  confirms the cause, and a check that the "failure" is not the designed process (shared mailbox: 82% takeover, by design). Rank by what one change can fix, not by
+  failure count: one Berlin printer (29 failures, one fault) outranks application access (47 failures, 13 apps).
 
 **Trade-offs.** Takeover is reliable but not always bad; reopen is closer to harm but rare and has no recorded reason.
 Low thresholds waste reviewer time; high ones miss small, fixable issues such as Concur (35 chats). We would fix reviewer
@@ -38,7 +39,7 @@ capacity (say, five candidates a week) and rank by expected preventable failures
 | Ship or roll back | proposes | accountable owner |
 
 - **Use rules where a rule suffices** (was a reset sent? was a ticket opened?). They are cheap and repeatable, but must be
-  audited too: our first "closed while pending" rule was right in only 7 of 12 sampled chats, and was corrected.
+  audited too: our first "closed while pending" rule was right in only 7 of 12 sampled chats, and the finding built on it was dropped.
 - **Audit by stratified random sample**, including cases the LLM called fine, with two blind readers on a subset. Reviewing
   only flagged cases measures precision and hides misses.
 - **Reviewer decisions become data:** rejected candidates and their reasons suppress repeats and calibrate the next ranking.
@@ -50,7 +51,7 @@ always needs approval; a wrong cluster name costs little.
 
 **Before shipping: an offline gate.** At least 50 phrasings of the issue and 30 near-miss issues whose answers must not
 change, three runs each. Ship at recall ≥ 90%, and 48/50 items repeatable (95% CI lower bound 86%). A fix with an action
-(Concur reset, seat assignment) also needs an integration test.
+(Concur reset, printer re-registration) also needs an integration test.
 
 **When shipping: randomise if possible.** Assign by employee, so one person sees one behaviour. Where volume is too low,
 roll out by office in stages and compare against unaffected intents over the same weeks (difference-in-differences).

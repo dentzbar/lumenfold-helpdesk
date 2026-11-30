@@ -24,9 +24,11 @@
 
 Rechecking the work against the data caught errors that had read convincingly:
 
-- A "closed while pending" rule that counted chats IT had already fulfilled (49 → 26 chats).
+- A "closed while pending" rule that counted chats IT had already fulfilled (49 → 26 chats). The finding built on it was
+  dropped from the top 3.
 - A Concur impact estimate that ignored reopens after IT's own fix (31 → 3–14 became 31 → 14–19 failures).
 - "Topic mix unchanged" for the low-volume week, when password resets were 40% of it against 19% normally.
+- A printing rule that missed a chat because its roles were swapped (4 → 5 chats with the workaround).
 - A field-trust table that misdescribed how several fields had been used.
 
 The habit we would keep: recompute every claim, print the denominator, and read a random sample behind every rule.

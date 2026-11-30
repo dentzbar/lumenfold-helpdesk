@@ -77,19 +77,21 @@ def build():
         ("3 · Split by intent", "sub-category × user_intent", "this exposed Concur (89% fail) inside password_reset (26%)"),
         ("4 · Read the transcripts", "what agent, employee and IT wrote, turned into keyword rules", "hand-read samples below"),
         ("5 · Look for shared shapes", "16 app intents regrouped by what must happen after approval",
-         "A is clear; B and C are not cleanly separated"),
-        ("6 · Stability", "office, version and month tables in each section", "VPN and Concur hold everywhere; app-access cells are small"),
+         "did not hold up well enough (below), so application_access is in Don’t act"),
+        ("6 · Ask what one change could fix", "one cause? is the takeover a control? one change?", "printing passes; application_access and mailbox_access do not"),
+        ("7 · Stability", "office, version and month tables in each section", "VPN and Concur hold everywhere; printing is one device by nature"),
     ]), "Wording differences are handled by intent first, then checked in the text.", ic="route")))
     s2.add(grid(card("Transcript spot-check of the keyword rules", _tbl(
         ["rule", "sample read", "correct", "what it means"], [
             ("VPN: agent gave the self-fix / did not", "20 (10 + 10)", "<b>20/20</b>", "reliable"),
             ("Concur: agent reset Okta", "12 of 35", "<b>12/12</b>", "reliable"),
-            ("App access A: seat or license", "12 of 31", "<b>12/12</b>", "reliable; in one chat the agent itself says it assigned the seat"),
+            ("Printing: BER-3F, workaround, IT server fix, confirmation", "all 40", "<b>40/40</b>", "full read; the first pass missed 1 of 5 workaround chats because its roles are swapped, so the rules now ignore roles"),
+            ("App access A: seat or license", "12 of 31", "<b>12/12</b>", "holds, but small; in one chat the agent itself says it assigned the seat"),
             ("App access B: owner / admin permission", "12 of 49", "<b>11/12</b>", "one chat is about Zscaler (wrong intent label)"),
             ("App access C: “other”", "12 of 40", "<b>0/12</b>", "9 are approver-routed like B, 3 are role-swapped: B and C are one group"),
             ("Closed while pending (first version)", "12 of 49", "<b>7/12</b>", "5 had already been fulfilled by IT. Rule fixed: 49 → 26 chats"),
-        ]), "Read by Claude Code from fixed random samples, single reader, not a blind human check. 12/12 still allows up to about a "
+        ]), "Read by Claude Code: fixed random samples (all 40 for printing), single reader, not a blind human check. 12/12 still allows up to about a "
             "24% error rate (95% Wilson CI).", ic="list-checks")))
-    s2.add(flag("<b>What this changes:</b> VPN and Concur rest on rules that hold up. Application access is "
-                "<b>narrowed to pattern A</b> (seats and licenses); B and C failed this check and are only a supporting note."))
+    s2.add(flag("<b>What this changes:</b> the three findings rest on rules that hold up. "
+                "Application access did not survive this check and moved to <b>Don’t act</b>."))
     return [s1, s2]

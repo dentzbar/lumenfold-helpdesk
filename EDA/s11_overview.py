@@ -3,7 +3,7 @@ from common import Section, load_norm
 from icons import icon
 
 import s06_focus_vpn as vpn
-import s07_focus_appaccess as app
+import s07_focus_printing as prn
 import s08_focus_password as pwd
 
 
@@ -20,7 +20,7 @@ STEPS = [
      ["Frequency vs failure", "Slack incident", "Don't act"],
      "Sub-categories ranked by system-fact failures; one vendor outage proven; two traps set aside."),
     ("target", "Top 3 opportunities", "focus/vpn", "Why do they fail, and what fixes it?",
-     ["1 · VPN", "2 · Application access", "3 · Password reset"],
+     ["1 · VPN", "2 · Printing", "3 · Password reset"],
      "Transcript evidence → root cause → intervention → evaluation gate → expected metrics."),
     ("refresh-cw", "Continuous process", "process/detect", "How does this run every week?",
      ["1 · Detect &amp; validate", "2 · LLM vs human", "3 · Measure impact"],
@@ -50,10 +50,10 @@ def _flow() -> str:
 def _top3() -> str:
     v = vpn.frame()
     m = v[v.user_intent.eq(vpn.MAC)]
-    a = app.frame()
+    f = prn.focus(prn.frame())
     p = pwd.frame()
     c = p[p.user_intent == pwd.CONCUR]
-    iv, ia, ic = vpn.impact(m), app.impact(a), pwd.impact(c)
+    iv, ia, ic = vpn.impact(m), prn.impact(f), pwd.impact(c)
     cards = [
         ("network", "1 · VPN on a Mac after an OS update", "focus/vpn",
          f"{len(m)} conversations", f"{m.human_takeover.mean():.0%} taken over by IT",
@@ -62,13 +62,13 @@ def _top3() -> str:
          "Knowledge / decision: self-fix as the first answer",
          f"{iv['today']} → {iv['lo']:.0f}–{iv['hi']:.0f} takeovers",
          ("Robust", "Same in every office, month and label version; success rate rests on 22 cases.")),
-        ("user-check", "2 · App seats and licenses after approval", "focus/appaccess",
-         f"{ia['n']} seat / license chats (of {len(a)} app-access)", f"{ia['today'] / ia['n']:.0%} fail",
-         "Anyone requesting a paid seat (mostly Figma); every office, Tel Aviv over-represented (45% vs 26%)",
-         ("Integration gap", "Seats are approved, then IT assigns them by hand."),
-         "Integration: assign the seat on approval; correct the “automatic” claim",
+        ("printer", "2 · One Berlin printer", "focus/printing",
+         f"{len(f)} conversations", f"{f['any'].mean():.0%} taken over by IT",
+         "One office, one device: floor 3 in Berlin, Mac and Windows",
+         ("Infrastructure + integration", "It keeps dropping off the print server, and the agent cannot put it back."),
+         "IT fixes the server; until then the agent can re-register the printer",
          f"{ia['today']} → {ia['lo']}–{ia['hi']} failures",
-         ("Medium", "Grouping holds (12/12 sampled), but 24 of 31 chats are Figma and the 60–90% effect is assumed.")),
+         ("Cause robust, effect assumed", "All 40 chats read; IT's fix is identical in 29/29. Assumes the agent's action works like IT's.")),
         ("key-round", "3 · Concur login inside password reset", "focus/password",
          f"{len(c)} conversations", f"{c['any'].mean():.0%} fail",
          "Anyone filing expenses in Concur, every office",
@@ -94,14 +94,14 @@ def _top3() -> str:
 # ------------------------------------------------------------------ 3 · don't act + 4 · data issues
 def _dont() -> str:
     items = [
-        ("activity", "The Slack notifications spike", "70 chats in 5 days, a one-off vendor outage. No KB or integration "
-                                                     "change would help; its lesson (incident mode) goes to the design."),
-        ("mail", "mailbox_access and distribution_list", "82% / 92% takeover, but the takeover is the designed "
-                                                         "approval + IT step, and few come back (reopen 4%)."),
+        ("user-check", "application_access · 47 failures", "More than printing, but spread over 13 apps with no shared fix. The best slice "
+                                                          "(seats) has 19 failures and is mostly Figma."),
+        ("mail", "mailbox_access · 37 failures", "More than printing, but the takeover is the control: a manager approves, IT delegates. "
+                                                "The agent does its part in 43 of 45 chats."),
     ]
     return ("<div class='ov-dont'>" + "".join(
         f"<div class='ov-d'>{icon(ic)}<div><b>{t}</b><p>{x}</p></div></div>" for ic, t, x in items)
-        + f"</div><p class='note'>Details: {_a('insights/dontact', 'Insights › Don’t act')}.</p>")
+        + f"</div><p class='note'>Also set aside: the Slack spike (70 chats, a one-off vendor outage). Details: {_a('insights/dontact', 'Insights › Don’t act')}.</p>")
 
 
 def _issues() -> str:
@@ -118,8 +118,8 @@ def _issues() -> str:
         ("Takeover counts redundant IT posts", "IT posts after the employee confirmed a fix",
          "read in transcripts; noted in VPN and password", "focus/vpn"),
         ("Employee / agent roles swapped", "25 of 1,000 transcripts", "kept as-is; noted when quoting",
-         "focus/appaccess"),
-        ("Low volume Aug 8–16", "25 chats in 9 days; cause unknown", "mix differs: password_reset 40% vs 19% (p = 0.02), Austin 56% vs 39% (p = 0.10); takeover similar (32% vs 37%). Kept: it holds 0 VPN-Mac, 3 Concur and 3 app-access chats. Comparison excludes the Slack incident",
+         "processing/method"),
+        ("Low volume Aug 8–16", "25 chats in 9 days; cause unknown", "mix differs: password_reset 40% vs 19% (p = 0.02), Austin 56% vs 39% (p = 0.10); takeover similar (32% vs 37%). Kept: it holds 0 VPN-Mac, 3 Concur and 2 Berlin-printer chats. Comparison excludes the Slack incident",
          "insights/freq"),
     ]
     tr = "".join(f"<tr><td><b>{a}</b></td><td>{b}</td><td>{c}</td><td>{_a(h, 'view')}</td></tr>" for a, b, c, h in rows)

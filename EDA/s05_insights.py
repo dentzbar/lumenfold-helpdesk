@@ -372,8 +372,8 @@ def build():
     s.add(grid(card("Frequency vs failure by sub-category", fig_html(figure(d), 620),
                     "<b>Top-right is the focus.</b> <i>vpn</i> (n=118, 70%) and <i>printing</i> (n=53, 64%) are frequent "
                     "and failing. <i>mailbox_access</i> and <i>distribution_list</i> fail around 90%, but mostly through "
-                    "takeover because they need approval or an IT action, so they look like integration candidates rather "
-                    "than knowledge gaps. <i>password_reset</i> is the most frequent and handled well (26%). These are "
+                    "takeover because they need approval or an IT action, so the takeover is often the process rather "
+                    "than a knowledge gap (see Don't act). <i>password_reset</i> is the most frequent and handled well (26%). These are "
                     "candidates for the drill-down, not conclusions.", ic="crosshair")))
     return [s, *anatomy_section(d)]
 
@@ -417,4 +417,4 @@ def who_line(focus: pd.DataFrame, who: str) -> str:
     verdict = "no office stands out" if p > 0.05 else "office mix differs from overall"
     return (f"<p class='who'><span class='em'>👥</span><span><b>Who is affected:</b> {who} "
             f"<span class='sub2'>Offices: {split} (overall "
-            + " · ".join(f"{b:.0%}" for b in base) + f"; χ² p = {p:.2f}, {verdict}).</span></span></p>")
+            + " · ".join(f"{b:.0%}" for b in base) + f"; χ² p {'&lt; 0.01' if p < 0.01 else f'= {p:.2f}'}, {verdict}).</span></span></p>")
