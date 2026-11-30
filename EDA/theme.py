@@ -186,8 +186,10 @@ ul.plan .em {{ font-size:16px; flex:none; width:22px; text-align:center; }}
 .plan-col > .tag {{ align-self:flex-start; margin-top:auto; font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; background:var(--muted); color:var(--primary); padding:2px 8px; border-radius:999px; }}
 table.mini {{ font-size:12px; }} table.mini td, table.mini th {{ padding:6px 8px; }}
 table.mini .sub {{ display:block; color:var(--slate); font-size:11px; font-weight:400; }}
-.impact {{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; background:var(--navy); border-radius:12px; padding:12px; }}
-.impact .pn {{ display:block; font-size:17px; font-weight:700; color:var(--lime); line-height:1.2; }}
-.impact .pl {{ font-size:10px; text-transform:uppercase; letter-spacing:.05em; color:#c7c5ff; }}
+.impact {{ display:flex; flex-direction:column; background:var(--navy); border-radius:12px; padding:6px 14px 8px; }}
+.impact::before {{ content:"Expected impact"; font-size:10px; text-transform:uppercase; letter-spacing:.08em; color:#c7c5ff; padding:6px 0 4px; }}
+.impact > div {{ display:flex; justify-content:space-between; align-items:baseline; gap:14px; padding:8px 0; border-top:1px solid rgba(255,255,255,.14); }}
+.impact .pl {{ order:0; font-size:12.5px; color:#e6e5ff; line-height:1.35; }}
+.impact .pn {{ order:1; font-size:16px; font-weight:700; color:var(--lime); white-space:nowrap; text-align:right; }}
 footer {{ text-align:center; color:var(--slate); font-size:12px; padding:24px 16px; }}
 """
