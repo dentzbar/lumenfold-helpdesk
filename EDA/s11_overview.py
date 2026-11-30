@@ -22,8 +22,8 @@ STEPS = [
     ("target", "Top 3 opportunities", "focus/vpn", "Why do they fail, and what fixes it?",
      ["1 · VPN", "2 · Application access", "3 · Password reset"],
      "Transcript evidence → root cause → intervention → evaluation gate → expected metrics."),
-    ("file-text", "Continuous process", None, "How does this run every week?",
-     ["docs/DESIGN.md"],
+    ("refresh-cw", "Continuous process", "process/detect", "How does this run every week?",
+     ["1 · Detect &amp; validate", "2 · LLM vs human", "3 · Measure impact"],
      "Detection without trusting labels, LLM vs human review, measuring real impact."),
 ]
 
@@ -41,7 +41,8 @@ def _flow() -> str:
     rules = ("<div class='ov-rules'>"
              "<span>⚖️ <b>Bad outcome</b> = human takeover OR reopened within 7 days OR 👎 (system facts, not LLM labels)</span>"
              "<span>🔍 Every finding is checked against what the agent, employee and IT actually wrote</span>"
-             "<span>🚨 The Jul 20–24 Slack incident is kept out of trends and rankings</span></div>")
+             "<span>🚨 The Jul 20–24 Slack incident is kept out of trends and rankings</span>"
+             f"<span>🧰 {_a('tools/main', 'Tools and LLM use')}</span></div>")
     return f"<div class='ov-flow'>{''.join(out)}</div>{rules}"
 
 

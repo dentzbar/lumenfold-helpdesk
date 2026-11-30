@@ -195,6 +195,17 @@ a {{ color:var(--primary); font-weight:600; text-decoration:none; border-bottom:
 .flag a {{ color:var(--lime); }}
 .who {{ display:flex; gap:10px; align-items:flex-start; background:#fff; border:1px solid var(--muted2, #e4e4f4); border-radius:12px; padding:10px 14px; margin:4px 0 14px; font-size:14px; }}
 .who .em {{ font-size:18px; }} .who .sub2 {{ display:block; color:var(--slate); font-size:12px; margin-top:2px; }}
+.loop {{ list-style:none; padding:0; margin:6px 0; display:grid; grid-template-columns:repeat(8,1fr); gap:18px; }}
+.loop li {{ position:relative; display:flex; flex-direction:column; align-items:center; text-align:center; gap:5px; padding:12px 4px; border-radius:12px; background:#f6f6fb; border:2px solid transparent; font-size:12.5px; }}
+.loop li.on {{ background:#fff; border-color:var(--primary); }}
+.loop li:not(:last-child)::after {{ content:"→"; position:absolute; right:-17px; top:38%; color:var(--primary); font-weight:700; }}
+.lp-e {{ font-size:22px; }} .lp-w {{ font-size:11px; border-radius:999px; padding:1px 8px; background:#ececf6; }}
+.lp-w.LLM {{ background:var(--primary); color:#fff; }} .lp-w.human {{ background:var(--lime); color:var(--navy); }}
+.md {{ font-size:14.5px; line-height:1.6; max-width:900px; }} .md h4 {{ margin:22px 0 6px; font-size:16px; }} .md table.t {{ margin:10px 0; }} .md li {{ margin:5px 0; }}
+.tl-strip {{ display:grid; grid-template-columns:repeat(5,1fr); gap:10px; margin:10px 0; }}
+.tl {{ background:#fff; border-radius:14px; padding:12px; display:flex; flex-direction:column; align-items:center; text-align:center; }} .tl span {{ font-size:24px; }} .tl small {{ color:var(--slate); }}
+.tl-cols {{ display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin:12px 0; }} .tl-col {{ background:#fff; border-radius:14px; padding:14px 18px; border-top:4px solid var(--primary); }} .tl-col h4 {{ margin:0 0 6px; }} .tl-col ul {{ margin:0; padding-left:18px; font-size:13.5px; }}
+@media (max-width:900px) {{ .loop {{ grid-template-columns:repeat(2,1fr); }} .loop li::after {{ display:none; }} .tl-strip, .tl-cols {{ grid-template-columns:1fr; }} }}
 .ov-flow {{ display:grid; grid-template-columns:1fr 28px 1fr 28px 1fr 28px 1fr; align-items:stretch; gap:6px; margin-top:6px; }}
 .ov-step {{ background:#fff; border-radius:16px; padding:16px; box-shadow:0 1px 3px rgba(25,28,40,.08); display:flex; flex-direction:column; gap:8px; }}
 .ov-top {{ display:flex; justify-content:space-between; align-items:center; }}

@@ -25,6 +25,7 @@ import s09_slack_incident  # noqa: E402
 import s10_dont_act  # noqa: E402
 import s11_overview  # noqa: E402
 import s12_method  # noqa: E402
+import s13_docs  # noqa: E402
 from common import write_normalized  # noqa: E402
 
 # (tab id, label, Lucide icon, sub-tabs). Each sub-tab = (sub id, label, icon, section modules).
@@ -49,6 +50,14 @@ TABS = [
         ("vpn", "1 · VPN", "network", [s06_focus_vpn]),
         ("appaccess", "2 · Application access", "user-check", [s07_focus_appaccess]),
         ("password", "3 · Password reset", "key-round", [s08_focus_password]),
+    ]),
+    ("process", "Continuous process", "refresh-cw", [
+        ("detect", "1 · Detect & validate", "search", [s13_docs.detect]),
+        ("review", "2 · LLM vs human", "users", [s13_docs.review]),
+        ("measure", "3 · Measure impact", "ruler", [s13_docs.measure]),
+    ]),
+    ("tools", "Tools", "wrench", [
+        ("main", "Tools", "wrench", [s13_docs.tools]),
     ]),
 ]
 
@@ -94,7 +103,7 @@ def _sections(modules):
     return out
 
 
-NO_TOC = {"focus"}  # tabs whose sub-tabs hold a single section: no Contents list
+NO_TOC = {"focus", "process", "tools"}  # tabs whose sub-tabs hold a single section: no Contents list
 
 
 def _toc(sections) -> str:

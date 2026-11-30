@@ -4,7 +4,7 @@
 |---|---|
 | Python 3.9, pandas, numpy | loading, deduplication, normalisation, transcript rules |
 | scipy | chi-square, Fisher, Mann-Whitney and KS tests, Poisson burst scan |
-| Plotly, Poppins (Google Fonts), Lucide icons | the report |
+| Plotly, markdown, Poppins (Google Fonts), Lucide icons | the report |
 | Headless Chrome, Pillow | checking rendered pages |
 | Claude Code (LLM assistant) | see below |
 
