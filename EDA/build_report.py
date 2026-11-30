@@ -21,6 +21,7 @@ import s05_insights  # noqa: E402
 import s06_focus_vpn  # noqa: E402
 import s07_focus_appaccess  # noqa: E402
 import s08_focus_password  # noqa: E402
+import s09_slack_incident  # noqa: E402
 from common import write_normalized  # noqa: E402
 
 # (tab id, label, Lucide icon, sub-tabs). Each sub-tab = (sub id, label, icon, section modules).
@@ -34,6 +35,7 @@ TABS = [
     ]),
     ("insights", "Insights", "lightbulb", [
         ("freq", "Frequency vs failure", "crosshair", [s05_insights]),
+        ("slack", "Slack incident", "activity", [s09_slack_incident]),
     ]),
     ("focus", "Focused analysis", "target", [
         ("vpn", "1 · VPN", "network", [s06_focus_vpn]),

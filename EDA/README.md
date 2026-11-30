@@ -29,6 +29,7 @@ Add a step: create `sNN_<name>.py` with `build() -> Section | list[Section]`, th
 - [x] **Not worth acting on #1 · B takeovers** (in s07): 13 of 49 (27%); IT stands in for a silent owner, and no agent behaviour predicts it (all p > 0.5). The lever is an owner SLA, not the agent.
 - [x] **Focused analysis › 3 · Password reset** (`s08_focus_password.py`): Concur is 19% of volume but 63% of failures (31/35 fail). The agent gives the Okta reset in 35/35; IT says "separate login" in 23/23; the LLM labels 32/35 "resolved". Still happening on Aug 28. Intervention: knowledge correction plus a Concur reset; the eval checks that generic resets are unchanged.
 - [x] **Not worth acting on #2 · Generic-reset takeovers** (in s08): 9 of 150; the agent's reset is right (12% fail), and IT duplicates a finished step (5/9 after the employee had already confirmed).
+- [x] **Insights › Slack incident** (`s09_slack_incident.py`): Jul 20–24 burst proven to be a Slack-side vendor incident (burst p≈1e-59; added load; all 3 offices; every Slack app; IT confirms status.slack.com). Watch-out: the agent had no incident mode, naming the incident in only 15/70 chats (no learning across the 5 days) and opening 51 tickets. Feeds the design doc: burst detection → broadcast answer + parent ticket.
 - [ ] **Focused analysis › 4:** mailbox_access.
 - [ ] **Drill-down:** category → sub_category → intent (Sankey + table) for the top-right candidates.
 - [ ] **s04 Overview:** volume over time, channel, office, department; outcomes from ticket facts (takeover, reopen, ticket created).
