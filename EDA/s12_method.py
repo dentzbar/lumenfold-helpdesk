@@ -44,16 +44,16 @@ def _trust(d, bad, n) -> str:
          "mismatches (a Zscaler chat under Jira, a lockout under Slack)", BADGE["care"], "grouping unit, confirmed in transcripts"),
         ("<b>resolution</b>", "LLM", f"{bad}/{n} ({bad / n:.0%}) “resolved by Harmony” were taken over or reopened; "
          f"“escalated” = ticket created in {int(esc.ticket_created.sum())}/{len(esc)}, but IT appears in {int(esc[T].sum())}",
-         BADGE["no"], "never used as an outcome"),
+         BADGE["no"], "never an outcome; shown only as a contrast (Insights hover, Concur, Slack)"),
         ("<b>sentiment</b>", "LLM", f"takeover {tk['negative']:.0%} / {tk['neutral']:.0%} / {tk['positive']:.0%} "
          f"(neg/neu/pos); 👎 share {dn['negative'][0]}/{dn['negative'][1]} negative, {dn['neutral'][0]}/{dn['neutral'][1]} neutral",
-         BADGE["no"], "not used to rank"),
-        ("<b>entities</b>", "LLM", "11 entities change with extractor version, not reality; 1 real change", BADGE["no"],
-         "not compared across versions"),
-        ("<b>free-text summaries</b>", "LLM", "derived tags match across versions (p 0.50 / 0.11); no-difference is weak evidence of accuracy",
-         BADGE["care"], "context only"),
+         BADGE["no"], "tested as a metric in Insights, then dropped from the ranking"),
+        ("<b>entities</b>", "LLM", "11 entities change with extractor version, not reality; 1 real change (the Slack incident)", BADGE["care"],
+         "used in Integrity &amp; bias and Normalization to separate extractor drift from real change; not counted across versions, and not used in the top 3"),
+        ("<b>resolution_insights, solution_steps</b>", "LLM", "derived tags match across versions (p 0.50 / 0.11); no-difference is weak evidence of accuracy",
+         BADGE["care"], "used: they build resolver, act_* tags and is_incident (65 of 70 rows; the other 5 by intent + date)"),
         ("<b>edge_cases, required_information</b>", "LLM", "100% determined by intent, so boilerplate, not observation", BADGE["no"],
-         "ignored"),
+         "checked in Normalization; the VPN admin-rights edge case was tested against transcripts and never seen"),
         ("<b>transcript</b>", "raw", "25/1,000 have employee and agent roles swapped", BADGE["use"], "final evidence; role rules miss those 25"),
     ])
 
