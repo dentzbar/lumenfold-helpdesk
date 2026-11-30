@@ -85,10 +85,10 @@ def _hand_off(d: pd.DataFrame) -> str:
             ("🧩", "<b>The takeover is the design, not a failure:</b> shared mailboxes need manager approval and an "
                    "Exchange delegation; Google Groups are created by IT in the admin console. The agent says so and "
                    "cannot do either step."),
-            ("✅", "<b>The agent does its part right:</b> it asks for the mailbox or group details and the approver, "
-                   "requests approval, and opens the ticket in almost every chat."),
-            ("🙂", f"<b>Employees end up served:</b> reopen 4%, no follow-up complaints; about half explicitly confirm it works after IT acts (the rest do not reply); overall bad-outcome "
-                   f"rate is {d_any:.0%}, here it is driven only by the designed hand-off."),
+            ("✅", "<b>The agent does its part right:</b> it asks for the details it needs and opens a ticket "
+                   "(mailbox 42/45, lists 25/25); for mailboxes it also handles the manager approval (43/45)."),
+            ("🙂", f"<b>Most do not come back, but not everyone is happy:</b> 3 of 70 reopen; 30 of the 60 taken over confirm it works; 6 leave a 👎 (two say “still broken”) against 1 👍. Overall bad-outcome "
+                   f"rate is {d_any:.0%}, here it is mostly the designed hand-off."),
             ("🔁", "<b>Would change our mind:</b> IT time per ticket that is large, or growing volume. Then automate "
                    "Exchange delegation after approval, the same integration as application access pattern A."),
         ])

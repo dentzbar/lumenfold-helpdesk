@@ -152,6 +152,11 @@ def _plan(a: pd.DataFrame) -> str:
     return f"<div class='plan-grid'>{fix}{ev}{exp}</div>"
 
 
+def _fisher(x, y) -> float:
+    from scipy.stats import fisher_exact
+    return fisher_exact([[int((x & y).sum()), int((x & ~y).sum())], [int((~x & y).sum()), int((~x & ~y).sum())]])[1]
+
+
 def _not_worth(a: pd.DataFrame) -> str:
     """B takeovers: IT stands in for a silent owner; nothing the agent does predicts them."""
     B = a[a.kind == "B"]
@@ -159,18 +164,23 @@ def _not_worth(a: pd.DataFrame) -> str:
     em = B.conversation_content.apply(lambda c: " ".join(m["content"] for m in c if m["actor_role"] == "employee").lower())
     feats = {"Agent opened an IT ticket": ag.str.contains(r"ticket|inc-|escalat"),
              "Closed while pending": B.closed_pending,
-             "Employee asked “how long?”": em.str.contains("how long")}
+             "Employee asked “how long?”": em.str.contains("how long"),
+             "Slack channel": B.channel == "slack",
+             "5+ turns": B.conversation_content.str.len() >= 5,
+             "5+ turns, IT messages excluded": B.conversation_content.apply(
+                 lambda c: sum(m["actor_role"] != "it_operator" for m in c)) >= 5}
     rows = "".join(f"<tr><td>{k}</td><td>{int(B[T][v].sum())}/{int(v.sum())}</td>"
-                   f"<td>{int(B[T][~v].sum())}/{int((~v).sum())}</td></tr>" for k, v in feats.items())
+                   f"<td>{int(B[T][~v].sum())}/{int((~v).sum())}</td><td>{_fisher(v, B[T]):.2f}</td></tr>"
+                   for k, v in feats.items())
     tk = int(B[T].sum())
     return (f"<p><span class='badge drop'>don't act</span> <b>Pattern B's {tk} takeovers</b> ({B[T].mean():.0%}, vs "
             f"{a[a.kind == 'C'][T].mean():.0%} in pattern C, the requests matching neither A nor B, and "
             f"{a[a.kind == 'A'][T].mean():.0%} in pattern A)</p>"
             "<ul class='plan'><li>👤 The owner never appears in any pattern B transcript; in every takeover IT posts a generic "
             "“Done”, doing the owner's step.</li>"
-            "<li>🔁 The agent's wording is the same with and without a takeover; none of its behaviours predicts one.</li>"
+            "<li>🔁 The agent's messages look the same with and without a takeover; nothing it does predicts one (table).</li>"
             "<li>🏢 The lever is an owner response SLA (an org process), not the agent.</li></ul>"
-            "<table class='t mini'><thead><tr><th>agent behaviour</th><th>takeover if yes</th><th>if no</th></tr></thead>"
+            "<table class='t mini'><thead><tr><th>tested</th><th>takeover if yes</th><th>if no</th><th>p (Fisher)</th></tr></thead>"
             f"<tbody>{rows}</tbody></table>")
 
 
@@ -222,7 +232,7 @@ def build():
         "(B), not missing knowledge."))
     s.add(grid(card("Intervention: close the loop after approval", _plan(a), ic="target")))
     s.add(grid(card("Not worth acting on: pattern B takeovers", _not_worth(a),
-                    "Small n (49 conversations); all differences p &gt; 0.5. The pattern B fix above targets only its reopens.",
+                    "Small n (49), so weak effects could be missed. Only “5+ turns” is below 0.05, and it disappears once IT's own messages are not counted. The pattern B fix above targets only its reopens.",
                     ic="circle-slash")))
     s.add(grid(card("How robust is this?", _robust(a),
                     "Pattern A fails more than B in each office and in both enrichment versions, so it is not a one-off. "

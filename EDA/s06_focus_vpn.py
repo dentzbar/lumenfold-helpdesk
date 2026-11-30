@@ -246,7 +246,7 @@ def build():
                     f"{mtk} of those takeovers ({mtk / tk:.0%}) come from one intent, <i>{MAC}</i>. Everything below is "
                     "read from the transcript text (what the agent, the employee and IT actually wrote), not from "
                     "the LLM labels."))
-    s.add(who_line(m, "Mac users after a macOS update, in every office and mostly on Slack. Windows users and other VPN issues are not part of it."))
+    s.add(who_line(m, "Mac users after a macOS update, in every office and mostly on Slack. 89 of 90 transcripts name Mac or macOS. No VPN transcript mentions Windows, so Windows users cannot be assessed from this data."))
     s.add(kpis([("vpn conversations", n), ("takeovers", f"{tk} · {tk / n:.0%}"),
                 ("Mac after OS update", f"{mn} · {mtk} takeovers"),
                 ("agent gives no fix", f"{no_fix / mn:.0%}"),

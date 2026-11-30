@@ -92,6 +92,9 @@ def _sections(modules):
     return out
 
 
+NO_TOC = {"focus"}  # tabs whose sub-tabs hold a single section: no Contents list
+
+
 def _toc(sections) -> str:
     items = "".join(f'<li><a href="#{s.id}">{icon(s.icon)}<span>{s.title}</span></a></li>' for s in sections)
     return f'<div class="toc"><div class="toc-h">{icon("list-ordered")}Contents</div><ol>{items}</ol></div>'
@@ -120,7 +123,7 @@ def render(tabs) -> str:
             nav = f'<nav><div class="wrap"><div class="seg">{seg}</div></div></nav>' if len(subs) > 1 else ""
             inner += (f'<div class="sub{" on" if j == 0 else ""}" id="{tid}-{sid}">'
                       f'{nav}'
-                      f'<main>{_toc(sections)}{_body(sections)}</main></div>')
+                      f'<main>{"" if tid in NO_TOC else _toc(sections)}{_body(sections)}</main></div>')
         panes += f'<div class="tab{on}" id="{tid}">{inner}</div>'
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">

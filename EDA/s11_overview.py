@@ -74,7 +74,7 @@ def _top3() -> str:
          ("Wrong knowledge", "The agent resets Okta every time; Concur has its own login."),
          "Knowledge correction + Concur reset action",
          f"{ic['today']} → {ic['lo']}–{ic['hi']} failures",
-         ("Robust", "35/35 wrong reset, 23/23 IT says “separate login”, still happening on Aug 28.")),
+         ("Cause robust, impact uncertain", "35/35 wrong reset, 23/23 IT says “separate login”; but 13 of 23 reopened even after IT’s reset.")),
     ]
     out = []
     for ico, title, href, size, today, who, (rc, rc_t), fix, imp, (conf, conf_t) in cards:
@@ -96,7 +96,7 @@ def _dont() -> str:
         ("activity", "The Slack notifications spike", "70 chats in 5 days, a one-off vendor outage. No KB or integration "
                                                      "change would help; its lesson (incident mode) goes to the design."),
         ("mail", "mailbox_access and distribution_list", "82% / 92% takeover, but the takeover is the designed "
-                                                         "approval + IT step, and employees are served (reopen 4%)."),
+                                                         "approval + IT step, and few come back (reopen 4%)."),
     ]
     return ("<div class='ov-dont'>" + "".join(
         f"<div class='ov-d'>{icon(ic)}<div><b>{t}</b><p>{x}</p></div></div>" for ic, t, x in items)
@@ -118,7 +118,7 @@ def _issues() -> str:
          "read in transcripts; noted in VPN and password", "focus/vpn"),
         ("Employee / agent roles swapped", "25 of 1,000 transcripts", "kept as-is; noted when quoting",
          "focus/appaccess"),
-        ("Low volume Aug 8–16", "2–5 chats/day vs 10–19", "mix and outcomes unchanged (takeover 32% vs 36%); no effect on findings",
+        ("Low volume Aug 8–16", "25 chats in 9 days; cause unknown", "mix differs: password_reset 40% vs 19% (p = 0.02), Austin 56% vs 39% (p = 0.10); takeover similar (32% vs 37%). Kept: it holds 0 VPN-Mac, 3 Concur and 3 app-access chats. Comparison excludes the Slack incident",
          "insights/freq"),
     ]
     tr = "".join(f"<tr><td><b>{a}</b></td><td>{b}</td><td>{c}</td><td>{_a(h, 'view')}</td></tr>" for a, b, c, h in rows)

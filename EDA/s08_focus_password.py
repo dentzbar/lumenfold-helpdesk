@@ -42,6 +42,16 @@ def _confirmed_before_it(c) -> bool:
     return False
 
 
+def _hint_before_reset(c) -> bool:
+    for m in c:
+        t = m["content"].lower()
+        if m["actor_role"] == "agent" and "reset" in t:
+            return False
+        if m["actor_role"] == "employee" and re.search(r"okta.*(?:fine|works)|already reset|everywhere else|usual company", t):
+            return True
+    return False
+
+
 def frame() -> pd.DataFrame:
     d = load_norm()
     p = d[d.sub_category_norm == SUB].copy()
@@ -51,11 +61,16 @@ def frame() -> pd.DataFrame:
     ag, em, it = c.apply(_text, role="agent"), c.apply(_text, role="employee"), c.apply(_text, role="it_operator")
     p["okta_reset"] = ag.str.contains("okta") & ag.str.contains("reset")
     p["it_separate"] = it.str.contains(r"separate|own password|not connected")
-    p["hint"] = em.str.contains(r"okta.*(?:fine|works)|already reset|everywhere else|usual company")
+    p["hint"] = c.apply(_hint_before_reset)
     p["still"] = em.str.contains("still")
     p["it_fix_ok"] = c.apply(_it_fix_confirmed)
     p["confirmed_before_it"] = c.apply(_confirmed_before_it)
     return p
+
+
+def _mon(c, k):
+    x = c[c.created_at.dt.month == k]
+    return f"{int(x['any'].sum())}/{len(x)}"
 
 
 # ------------------------------------------------------------------ charts
@@ -108,17 +123,18 @@ def _evidence(c: pd.DataFrame) -> str:
 
 # ------------------------------------------------------------------ intervention
 def impact(c: pd.DataFrame) -> dict:
-    """Expected Concur failures: 90% recall × Concur-reset success (confirmed share … 100%)."""
+    """Expected Concur failures: 90% recall × Concur-reset success (not-reopened share … employee-confirmed share)."""
     fail = int(c["any"].sum())
-    s_lo = c[c[T]].it_fix_ok.mean()
-    return dict(n=len(c), today=fail, lo=fail - round(fail * TARGET_RECALL), hi=fail - round(fail * TARGET_RECALL * s_lo),
+    it = c[c[T]]
+    s_lo, s_hi = sorted([(~it[R]).mean(), it.it_fix_ok.mean()])  # not reopened after IT's fix / employee confirmed it
+    return dict(n=len(c), today=fail, lo=fail - round(fail * TARGET_RECALL * s_hi), hi=fail - round(fail * TARGET_RECALL * s_lo),
                 unit="failures")
 
 
 def _plan(c: pd.DataFrame, g: pd.DataFrame) -> str:
     n, fail, tk = len(c), int(c["any"].sum()), int(c[T].sum())
     it = c[c[T]]
-    s_lo, s_hi = it.it_fix_ok.mean(), 1.0
+    s_lo, s_hi = sorted([(~it[R]).mean(), it.it_fix_ok.mean()])
     imp = impact(c)
     cut_lo, cut_hi = fail - imp["hi"], fail - imp["lo"]
     fix = _col("1", "Fix the knowledge", "knowledge correction + one action", [
@@ -155,8 +171,10 @@ def _plan(c: pd.DataFrame, g: pd.DataFrame) -> str:
            f"<div><span class='pn'>{sub_fail / sub_n:.0%} → {(sub_fail - cut_hi) / sub_n:.0%}–{(sub_fail - cut_lo) / sub_n:.0%}</span>"
            f"<span class='pl'>Failure rate, all password_reset</span></div></div>"
            f"<p class='note'>Impact = {fail} failures × {TARGET_RECALL:.0%} recall × Concur-reset success. Success "
-           f"{s_lo:.0%}–{s_hi:.0%}: {int(it.it_fix_ok.sum())}/{len(it)} employees confirmed IT's Concur reset worked "
-           f"(the rest did not reply). Assumes the agent can trigger the Concur reset; routing-only removes the "
+           f"{s_lo:.0%}–{s_hi:.0%}: {int((~it[R]).sum())}/{len(it)} chats did not reopen after IT's Concur reset, "
+           f"{int(it.it_fix_ok.sum())}/{len(it)} employees confirmed it worked. "
+           f"{int((it.it_fix_ok & it[R]).sum())} of those confirmed chats still reopened; the data has no reopen reason, "
+           f"so this is the weakest number here. Assumes the agent can trigger the Concur reset; routing-only removes the "
            f"wasted Okta cycle and the false closes, but not the {tk} takeovers.</p>"
            f"<p class='note'>" + REPEAT_NOTE + "</p><span class='tag'>tracked after rollout</span></div>")
     return f"<div class='plan-grid'>{fix}{ev}{exp}</div>"
@@ -219,16 +237,16 @@ def build():
              f"Concur: {cf}/{cn} fail ({cf / cn:.0%}). Generic reset: {int(g['any'].sum())}/{len(g)} "
              f"({g['any'].mean():.0%}).", ic="chart-column"),
         card("Still happening at the end of the window", fig_html(_weekly(c), 260),
-             f"Concur failures appear every month (Jun {int((c.created_at.dt.month == 6).sum())}, Jul "
-             f"{int((c.created_at.dt.month == 7).sum())}, Aug {int((c.created_at.dt.month == 8).sum())}). The latest, on "
+             f"Failed Concur conversations: {_mon(c, 6)} in Jun, {_mon(c, 7)} in Jul, "
+             f"{_mon(c, 8)} in Aug (failed/all). The latest, on "
              f"{last.created_at:%b %d} (enrichment {last.enrichment_version}), still gets the Okta reset.",
              ic="calendar")))
     s.add(_evidence(c))
     s.add(flag(
         "<b>Root cause: wrong knowledge.</b> The agent treats Concur as an Okta (SSO) app. It gives the Okta reset "
         f"in {int(c.okta_reset.sum())}/{cn} Concur chats; employees report it <i>still</i> fails in "
-        f"{int(c.still.sum())}; {int(c.hint.sum())} said “Okta works elsewhere” or “already reset” before the agent "
-        f"reset anyway. Every IT takeover ({int(it.it_separate.sum())}/{len(it)}) says the same thing: Concur has a "
+        f"{int(c.still.sum())}; {int(c.hint.sum())} gave a warning sign before the reset (order checked): 5 said they were using "
+        f"their usual password, 1 that Okta works everywhere else, 1 that they had already reset it. Every IT takeover ({int(it.it_separate.sum())}/{len(it)}) says the same thing: Concur has a "
         "separate login, reset from the Concur side."))
     s.add(grid(card("Intervention: Concur is a separate login, so reset Concur", _plan(c, g), ic="target")))
     s.add(grid(card("Not worth acting on: generic-reset takeovers", _not_worth(g, d_reopen),
@@ -236,7 +254,7 @@ def build():
                     ic="circle-slash")))
     s.add(grid(card("How robust is this?", _robust(c),
                     "The agent gives the Okta reset in every office, channel, month and enrichment version, so this is "
-                    "systematic. <b>Sensitive:</b> IT-fix success is a lower bound (silent employees count as not "
-                    "confirmed). <b>Would change the ranking:</b> evidence that Concur is moving to Okta SSO.",
+                    "systematic. <b>Sensitive:</b> the expected impact: most IT-handled chats reopened even after the "
+                    "right reset, and the data does not say why. <b>Would change the ranking:</b> evidence that Concur is moving to Okta SSO.",
                     ic="scale")))
     return [s]

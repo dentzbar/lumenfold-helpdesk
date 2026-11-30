@@ -2,7 +2,8 @@
 
 Behaviour is read from the transcript text; is_incident comes from normalize.derive().
 """
-import numpy as np
+import re
+
 import pandas as pd
 import plotly.graph_objects as go
 from scipy.stats import poisson
@@ -18,13 +19,23 @@ def _text(c, role):
     return " ".join(m["content"] for m in c if m["actor_role"] == role).lower()
 
 
+def _knows_before_it(c) -> bool:
+    for m in c:
+        if m["actor_role"] == "it_operator":
+            return False
+        if m["actor_role"] == "agent" and re.search(r"status page|incident|affects everyone|slack is reporting",
+                                                    m["content"], re.I):
+            return True
+    return False
+
+
 def frame():
     d = load_norm()
     d["day"] = d.created_at.dt.normalize()
     i = d[d.is_incident].copy()
     c = i.conversation_content
     ag, em, it = c.apply(_text, role="agent"), c.apply(_text, role="employee"), c.apply(_text, role="it_operator")
-    i["agent_knows"] = ag.str.contains(r"status page|incident|affects everyone|slack is reporting")
+    i["agent_knows"] = c.apply(_knows_before_it)  # only counts if said before IT posted
     i["agent_ticket"] = ag.str.contains(r"ticket|escalat|inc-")
     i["it_vendor"] = it.str.contains(r"slack-side|status\.slack|incident")
     i["desktop"] = em.str.contains("desktop")
@@ -106,7 +117,7 @@ def _proof(d, i, b) -> str:
          f"Desktop {int(i.desktop.sum())}, browser {int(i.browser.sum())}, phone {int(i.mobile.sum())}; {multi} name "
          "more than one app. Server side, not one device. (No one says “iOS” or “iPhone”.)"),
         ("👥", "Others affected",
-         f"{int(i.others.sum())} employees say “anyone else?” or “my colleagues too”."),
+         f"{int(i.others.sum())} employees say others are affected (“anyone else?”, “colleagues”, “my team”; the “team” matches were read by hand)."),
         ("🛠️", "Confirmed by IT",
          f"In {int(i.it_vendor.sum())} chats IT writes “Slack-side incident… tracked on status.slack.com”."),
     ]
@@ -129,9 +140,8 @@ def build():
     good = _short(i[i.agent_knows & ~i.agent_ticket])
     bad = _short(i[~i.agent_knows & i.agent_ticket & i.it_vendor])
     knows, tick = int(i.agent_knows.sum()), int(i.agent_ticket.sum())
-    first, last = i[i.day == i.day.min()], i[i.day == i.day.max()]
 
-    s = Section("slack-incident", "Slack notifications, Jul 20–24: a real vendor incident, and an agent that never caught on",
+    s = Section("slack-incident", "Slack notifications, Jul 20–24: a real vendor incident, and an agent with no incident mode",
                 icon="activity", boxed=True, lede=(
                     f"The largest spike in the data: {len(i)} conversations about missing Slack notifications in five "
                     "working days, and none before or after. The tests below <b>prove it is a Slack-side incident</b>, "
@@ -148,10 +158,10 @@ def build():
     s.add(grid(
         card("Same days, every office", fig_html(_sites(i), 280),
              "All three offices report on each of the five days.", ic="globe"),
-        card("The agent did not learn during the week", fig_html(_by_day(i), 280),
-             f"It named the incident in {int(first.agent_knows.sum())}/{len(first)} chats on day 1 and "
-             f"{int(last.agent_knows.sum())}/{len(last)} on day 5; it opened {tick} IT tickets for an outage nobody "
-             "at the company could fix.", ic="trending-down")))
+        card("Few chats named the outage on any day", fig_html(_by_day(i), 280),
+             f"Before any IT reply, the agent named the incident in {knows}/{len(i)} chats. Daily counts are too small to "
+             f"show a trend either way. It opened {tick} IT tickets for an outage nobody "
+             "at the company could fix.", ic="activity")))
     s.add(grid(
         card("When it works: one answer, no ticket", _chat(good.conversation_content, hl),
              "The agent points to the Slack status page and promises an update. No IT work.", ic="quote"),
@@ -160,7 +170,8 @@ def build():
     s.add(flag(
         "<b>Verdict: a real, one-off vendor incident.</b> Keep it out of trend and focus analysis (as the report "
         f"already does). <b>Something to look out for:</b> the agent has no incident mode. With {len(i)} similar "
-        f"reports from three offices it still treated each one alone and opened {tick} tickets ({tick / len(i):.0%}). "
+        f"reports from three offices it named the outage in only "
+        f"{knows} and opened {tick} tickets ({tick / len(i):.0%}). "
         "Takeover ({:.0%}) and the LLM label ({} “resolved by Harmony”) both hide this cost. "
         "<b>For the continuous process:</b> detect bursts (same intent, several offices, short window) or a vendor "
         "status-page alert, then switch to one broadcast answer and link tickets to one parent."
