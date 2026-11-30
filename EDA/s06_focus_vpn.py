@@ -9,7 +9,7 @@ import pandas as pd
 import plotly.graph_objects as go
 
 from common import Section, card, fig_html, flag, grid, kpis, load_norm, table
-from s05_insights import OUTCOME4, _outcome4
+from s05_insights import OUTCOME4, _outcome4, timeline_strip
 
 SUB = "vpn"
 MAC = "Restore VPN connectivity on a Mac after an OS update"
@@ -228,6 +228,7 @@ def build():
                     f"{mtk} of those takeovers ({mtk / tk:.0%}) come from one intent, <i>{MAC}</i>. Everything below is "
                     "read from the transcript text (what the agent, the employee and IT actually wrote), not from "
                     "the LLM labels."))
+    s.add(timeline_strip(m, "Mac after OS update"))
     s.add(kpis([("vpn conversations", n), ("takeovers", f"{tk} · {tk / n:.0%}"),
                 ("Mac after OS update", f"{mn} · {mtk} takeovers"),
                 ("agent gives no fix", f"{no_fix / mn:.0%}"),

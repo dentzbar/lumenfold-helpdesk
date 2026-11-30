@@ -8,7 +8,7 @@ import pandas as pd
 import plotly.graph_objects as go
 
 from common import Section, card, fig_html, flag, grid, kpis, load_norm, table
-from s05_insights import OUTCOME4, _outcome4
+from s05_insights import OUTCOME4, _outcome4, timeline_strip
 from s06_focus_vpn import _chat, _col
 
 SUB = "password_reset"
@@ -199,6 +199,7 @@ def build():
                     f"{cn / n:.0%} of the volume but {cf / fail:.0%} of the failures. The LLM label marks "
                     f"{int((c.resolution == 'resolved_by_harmony').sum())} of these {cn} as <i>resolved by Harmony</i>, "
                     "so a label-based dashboard would never show it."))
+    s.add(timeline_strip(c, "Concur login"))
     s.add(kpis([("password_reset conversations", n), ("failures", f"{fail} · {fail / n:.0%}"),
                 ("Concur conversations", f"{cn} · {cn / n:.0%}"), ("Concur failure", f"{cf / cn:.0%}"),
                 ("agent gave Okta reset", f"{int(c.okta_reset.sum())}/{cn}"),

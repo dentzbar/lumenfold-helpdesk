@@ -376,3 +376,30 @@ def build():
                     "than knowledge gaps. <i>password_reset</i> is the most frequent and handled well (26%). These are "
                     "candidates for the drill-down, not conclusions.", ic="crosshair")))
     return [s, *anatomy_section(d)]
+
+
+def timeline_strip(focus: pd.DataFrame, label: str) -> str:
+    """Thin time scatter: every conversation (grey row) vs the focused issue's events (coloured by outcome)."""
+    from common import card, fig_html, load_norm
+    allc = load_norm()
+    rng = np.random.default_rng(7)
+    f = focus.assign(outcome=_outcome4(focus))
+    fig = go.Figure(go.Scatter(
+        x=allc.created_at, y=1 + rng.uniform(-0.28, 0.28, len(allc)), mode="markers", name="all conversations",
+        marker=dict(size=4, color="rgba(102,104,143,0.25)"), hoverinfo="skip"))
+    for o in ["neither", "reopen only", "takeover only", "both"]:
+        x = f[f.outcome == o]
+        fig.add_trace(go.Scatter(
+            x=x.created_at, y=rng.uniform(-0.28, 0.28, len(x)), mode="markers", name=o,
+            marker=dict(size=8, color=f"rgb({OUTCOME4[o]})", line=dict(width=0.5, color="white")),
+            hovertemplate="%{x|%b %d}<extra>" + o + "</extra>"))
+    fig.update_layout(legend_title_text="", margin=dict(t=30, b=30))
+    fig.update_xaxes(range=[allc.created_at.min().normalize(), allc.created_at.max().normalize() + pd.Timedelta(days=1)],
+                     tickformat="%b %d", dtick=7 * 86400000, showgrid=True)
+    fig.update_yaxes(tickvals=[0, 1], ticktext=[f"<b>{label}</b> ({len(f)})", f"all ({len(allc)})"], range=[-0.6, 1.5],
+                     showgrid=False, zeroline=False)
+    first, last = f.created_at.min(), f.created_at.max()
+    return card("When it happens", fig_html(fig, 200),
+                f"{len(f)} events from {first:%b %d} to {last:%b %d}, against all {len(allc)} conversations in the "
+                f"window ({allc.created_at.min():%b %d} – {allc.created_at.max():%b %d}). Each dot is one conversation, "
+                "coloured by outcome.", ic="calendar")
